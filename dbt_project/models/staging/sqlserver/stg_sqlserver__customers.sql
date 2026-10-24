@@ -8,11 +8,13 @@ with raw_customers as (
         cast (marital_status as varchar) as marital_status,
         cast (gender as varchar) as gender,
         cast (email_address as varchar) as email_address,
-        cast (annual_income as decimal(18,2)) as yearly_income,
+        cast (annual_income as decimal(18,2)) as annual_income,
         cast (total_children as bigint) as total_children,
         cast (education_level as varchar) as education_level,
         cast (occupation as varchar) as occupation,
-        cast (home_owner as varchar) as home_owner
+        cast (home_owner as varchar) as home_owner,
+        _DLT_LOAD_ID,
+        _DLT_ID
     from {{ source('sqlserver', 'customers') }}
 )
 select 
@@ -24,10 +26,12 @@ select
     marital_status,
     gender,
     email_address,
-    yearly_income,
+    annual_income,
     total_children,
     education_level,
     occupation,
-    home_owner
+    home_owner,
+    _DLT_LOAD_ID,
+    _DLT_ID
 from raw_customers
 

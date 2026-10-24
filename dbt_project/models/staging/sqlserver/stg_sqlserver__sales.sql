@@ -12,6 +12,8 @@ with raw_sales as (
         cast (territory_key as bigint) as territory_key,
         cast (order_line_item as bigint) as order_line_item,
         cast (order_quantity as bigint) as order_quantity,
+        _DLT_LOAD_ID,
+        _DLT_ID
     from {{ source('sqlserver', 'sales') }}
 )
 select 
@@ -22,6 +24,8 @@ select
     customer_key,
     territory_key,
     order_line_item,
-    order_quantity
+    order_quantity,
+    _DLT_LOAD_ID,
+        _DLT_ID
 from raw_sales
 

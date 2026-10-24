@@ -4,12 +4,16 @@ with raw_returns as (
         TO_VARCHAR(return_date, 'YYYYMMDD')::INT AS return_date_key,
         cast (territory_key as bigint) as territory_key,
         cast (product_key as bigint) as product_key,
-        cast (return_quantity as bigint) as return_quantity
+        cast (return_quantity as bigint) as return_quantity,
+        _DLT_LOAD_ID,
+        _DLT_ID
     from {{ source('sqlserver', 'returns') }}
 )
 select 
     return_date_key,
     territory_key,
     product_key,
-    return_quantity
+    return_quantity,
+    _DLT_LOAD_ID,
+        _DLT_ID
 from raw_returns

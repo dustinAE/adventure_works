@@ -11,7 +11,10 @@ with raw_products as (
         cast (product_size as varchar) as product_size,
         cast (product_style as varchar) as product_style,
         cast (product_cost as decimal(18,2)) as product_cost,
-        cast (product_price as decimal(18,2)) as product_price
+        cast (product_price as decimal(18,2)) as product_price,
+
+        cast (_dlt_load_id as varchar) as _dlt_load_id,
+        to_timestamp_ntz(split_part(_dlt_load_id, '.', 1)::int) as _loaded_at
     from {{ source('sqlserver', 'products') }}
 )
 select 
@@ -25,7 +28,9 @@ select
     product_size,
     product_style,
     product_cost,
-    product_price
+    product_price,
+    _dlt_load_id,
+    _loaded_at
 from raw_products
 WHERE product_key IS NOT NULL
    AND product_name IS NOT NULL 

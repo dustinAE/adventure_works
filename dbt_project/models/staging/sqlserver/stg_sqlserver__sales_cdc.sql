@@ -18,7 +18,9 @@ with raw_sales_cdc as (
         ROW_NUMBER() OVER (
             PARTITION BY order_number, order_line_item 
             ORDER BY _start_lsn DESC, _seqval DESC
-        ) AS rn
+        ) AS rn,
+        _DLT_LOAD_ID,
+        _DLT_ID
     from {{ source('sqlserver', 'DBO_SALES_CT') }}
 )
 select 
@@ -35,7 +37,9 @@ select
     CASE 
         WHEN _operation = 1 THEN TRUE 
         ELSE FALSE 
-    END AS is_deleted
+    END AS is_deleted,
+    _DLT_LOAD_ID,
+    _DLT_ID
 from raw_sales_cdc
 where rn = 1
 
