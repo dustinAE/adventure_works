@@ -1,0 +1,21 @@
+[project]
+name = "aw-vault"
+version = "0.1.0"
+description = "AdventureWorks Data Vault lab: giả lập 7 hệ thống nguồn theo ngày (DuckDB), tự chấm, đẩy raw lên Snowflake"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "dbt-core>=1.11,<2",
+    "dbt-duckdb>=1.10,<2",
+    "dbt-snowflake>=1.11,<2",
+    # kiểm chứng trên DuckDB 1.x; dbt-duckdb chưa chạy ổn với DuckDB 2
+    "duckdb>=1.4,<2",
+    "pyyaml>=6",
+    # chỉ dùng cho scripts/load_snowflake.py
+    "snowflake-connector-python[pandas]>=3.12",
+    "pandas>=2.0",
+    "cryptography>=42",
+]
+
+[tool.uv]
+package = false

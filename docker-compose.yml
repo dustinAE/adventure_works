@@ -14,12 +14,7 @@ x-airflow-common: &airflow-common
     AIRFLOW__API__AUTH_BACKENDS: "airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session"
     AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "true"
     AIRFLOW__CORE__DEFAULT_TIMEZONE: "UTC"
-    # Project & Connection environment variables
-    DB_HOST: sqlserver
-    DB_PORT: 1433
-    DB_USER: sa
-    SA_PASSWORD: "${SA_PASSWORD:-MySecretPassword123}"
-    DB_NAME: "${DB_NAME:-AdventureWorks}"
+    # Project environment variables
     DBT_PROFILES_DIR: /opt/airflow/dbt_project
     DBT_PROJECT_DIR: /opt/airflow/dbt_project
     DBT_PRIVATE_KEY_PATH: /opt/airflow/rsa_key.p8
@@ -41,30 +36,6 @@ x-airflow-common: &airflow-common
       condition: service_healthy
 
 services:
-  # ============================================================================
-  # 1. OLTP Source Database (SQL Server 2022)
-  # ============================================================================
-  sqlserver:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-    container_name: ${CONTAINER_NAME:-sqlserver_adventureworks}
-    ports:
-      - "${PORT:-1433}:1433"
-    env_file:
-      - .env
-    environment:
-      ACCEPT_EULA: "${ACCEPT_EULA:-Y}"
-      SA_PASSWORD: "${SA_PASSWORD:-MySecretPassword123}"
-      MSSQL_PID: "${MSSQL_PID:-Developer}"
-      MSSQL_AGENT_ENABLED: "${MSSQL_AGENT_ENABLED:-true}"
-      DB_NAME: "${DB_NAME:-AdventureWorks}"
-    volumes:
-      - ./data:/usr/src/app/data
-      - ./src/ingest.py:/usr/src/app/ingest.py
-      - ./.env:/usr/src/app/.env
-    restart: unless-stopped
-
   # ============================================================================
   # 2. Apache Airflow Metadata Database (PostgreSQL)
   # ============================================================================

@@ -12,12 +12,11 @@ RUN apt-get update && \
 
 USER airflow
 
-# Install dbt, dlt, pymssql and project dependencies into Airflow environment
+# Install dbt, dlt and project dependencies into Airflow environment
 RUN pip install --no-cache-dir \
     "dbt-core==1.11.0" \
     "dbt-snowflake==1.11.0" \
     "dlt[snowflake]==1.30.0" \
-    "pymssql>=2.3.0" \
     "python-dotenv>=1.0.0" \
     "pandas>=2.0.0" \
     "sqlalchemy>=2.0.0" \
