@@ -17,3 +17,4 @@ hashed_columns:
                      derived_columns=metadata_dict['derived_columns'],
                      null_columns=none,
                      hashed_columns=metadata_dict['hashed_columns'],
+                        ranked_columns=none) }}
