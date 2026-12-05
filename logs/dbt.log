@@ -315,3 +315,19 @@ Runtime Error
 [0m12:13:13.164360 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x715514b7dba0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x715514d17410>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x715514c14160>]}
 [0m12:13:13.164601 [debug] [MainThread]: Flushing usage events
 [0m12:13:14.421135 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m14:02:25.426531 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x79d239489e80>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x79d23b785310>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x79d237fb79d0>]}
+
+
+============================== 14:02:25.429503 | 06344417-66ec-459a-a204-c27b9de7ce59 ==============================
+[0m14:02:25.429503 [info ] [MainThread]: Running with dbt=1.12.7
+[0m14:02:25.430053 [debug] [MainThread]: running dbt with arguments {'write_json': 'True', 'version_check': 'True', 'maximum_seed_size_mib': '1', 'use_colors': 'True', 'printer_width': '80', 'log_path': 'logs', 'warn_error': 'None', 'hints_enabled': 'True', 'partial_parse': 'True', 'static_parser': 'True', 'introspect': 'True', 'target_path': 'None', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'use_experimental_parser': 'False', 'indirect_selection': 'eager', 'debug': 'False', 'profiles_dir': '/home/dustin/.dbt', 'empty': 'False', 'no_print': 'None', 'log_format': 'default', 'invocation_command': 'dbt build', 'quiet': 'False', 'fail_fast': 'False', 'log_cache_events': 'False', 'send_anonymous_usage_stats': 'True', 'cache_selected_only': 'False'}
+[0m14:02:25.430447 [error] [MainThread]: [[31mERROR[0m]: Encountered an error:
+Runtime Error
+  No dbt_project.yml found at expected path /home/dustin/Desktop/DataEngineer/adventure_works/dbt_project.yml
+  Verify that each entry within packages.yml (and their transitive dependencies) contains a file named dbt_project.yml
+  
+[0m14:02:25.431051 [debug] [MainThread]: Resource report: {"command_name": "build", "command_success": false, "command_wall_clock_time": 0.06491232, "process_in_blocks": "24", "process_kernel_time": 0.049855, "process_mem_max_rss": "110012", "process_out_blocks": "16", "process_user_time": 1.063913}
+[0m14:02:25.431427 [debug] [MainThread]: Command `dbt build` failed at 14:02:25.431356 after 0.07 seconds
+[0m14:02:25.431703 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x79d237fbf100>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x79d2380017f0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x79d237ff67a0>]}
+[0m14:02:25.431991 [debug] [MainThread]: Flushing usage events
+[0m14:02:26.660359 [debug] [MainThread]: An error was encountered while trying to flush usage events
