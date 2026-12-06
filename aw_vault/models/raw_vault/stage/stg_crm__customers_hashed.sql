@@ -6,6 +6,8 @@ derived_columns:
   effective_from: "CAST(_extract_date AS TIMESTAMP)"
 hashed_columns:
   customer_hk: customer_code             # hash của business key nào?
+  territory_hk: territory_code
+  link_customer_territory_hk: [customer_code, territory_code]
   customer_profile_hashdiff: 
     is_hashdiff: true
     columns: [title, first_name, last_name, birth_date, gender]
@@ -15,9 +17,7 @@ hashed_columns:
   customer_email_hashdiff:
     is_hashdiff: true
     columns: [email]
-  customer_territory_hashdiff:
-    is_hashdiff: true
-    columns: [territory_code]
+
 
 
 {%- endset -%}
