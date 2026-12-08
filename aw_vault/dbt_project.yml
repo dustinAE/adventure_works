@@ -32,6 +32,10 @@ models:
       +schema: raw_vault
       stage:
         +materialized: view
+      sat:
+        # chỉ nạp dòng nguồn có load_datetime > max(load_datetime) đã có trong sat.
+        # Cần vì CRM/append-source chứa lại các ngày cũ → nếu không lọc, build lại sẽ chèn phiên bản cũ.
+        +apply_source_filter: true
     business_vault:       # PIT, bridge, same-as link đã giải quyết, quy tắc nghiệp vụ
       +materialized: table
       +schema: business_vault

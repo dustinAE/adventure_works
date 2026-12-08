@@ -4,6 +4,9 @@ derived_columns:
   record_source: "!CRM.CUSTOMERS"            # hằng số: bắt đầu bằng "!"
   load_datetime: _loaded_at          # lấy từ cột nào của lớp 1?
   effective_from: "CAST(_extract_date AS TIMESTAMP)"
+  # cho eff_sat_customer_territory: quan hệ mở từ ngày thấy trong extract, chưa đóng
+  start_date: "CAST(_extract_date AS TIMESTAMP)"
+  end_date: "CAST('9999-12-31 23:59:59.999999' AS TIMESTAMP)"
 hashed_columns:
   customer_hk: customer_code             # hash của business key nào?
   territory_hk: territory_code

@@ -1,3 +1,4 @@
+python3 -m scripts.check V1 V2 V3 
 # aw_vault — Data Vault 2.0 trên 7 nguồn giả lập của AdventureWorks
 
 Bản làm lại của `adventure_works` theo kiểu lab trong `career_path`: không còn SQL Server, không còn CDC qua Docker.

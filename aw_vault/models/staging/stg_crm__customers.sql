@@ -1,5 +1,28 @@
+{#-
+  Chỉ đưa vào các batch MỚI: _loaded_at > max(load_datetime) đã có trong sat_customer_status.
+  automate_dv.sat giả định staging chỉ chứa batch mới; nếu đưa cả lịch sử, bản cũ hơn bản mới nhất
+  bị coi là "thay đổi" và chèn lại mỗi lần chạy → trùng (hash key, load_datetime).
+
+  - Không dùng ref() vì sat phụ thuộc staging này → vòng lặp DAG; đọc bảng qua adapter.get_relation.
+  - Mốc được tính lúc compile và "đóng băng" vào view, nên hub/link/sat chạy cùng lượt đều thấy cùng mốc.
+  - Lần đầu (sat chưa tồn tại) hoặc --full-refresh: không lọc, lấy toàn bộ lịch sử.
+-#}
+{%- set watermark = none -%}
+{%- if execute and not flags.FULL_REFRESH -%}
+    {%- set sat = adapter.get_relation(
+            database=this.database,
+            schema=generate_schema_name('raw_vault', none),
+            identifier='sat_customer_status') -%}
+    {%- if sat is not none -%}
+        {%- set watermark = run_query('select max(load_datetime) from ' ~ sat).columns[0].values()[0] -%}
+    {%- endif -%}
+{%- endif -%}
+
 with source as (
     select * from {{ source('crm', 'customers') }}
+    {%- if watermark is not none %}
+    where _loaded_at > cast('{{ watermark }}' as timestamp)
+    {%- endif %}
 ),
 
 renamed as (

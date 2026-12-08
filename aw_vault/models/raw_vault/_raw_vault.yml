@@ -1,0 +1,233 @@
+# Test cho tầng raw vault. Chạy cùng `dbt build` nên mỗi ngày đều được kiểm tra.
+#   hub  : hash key + business key duy nhất, không NULL
+#   link : hash key duy nhất; mọi FK phải có trong hub (không link mồ côi)
+#   sat  : hash key không NULL và phải có trong hub/link cha
+version: 2
+
+models:
+  # ------------------------------------------------------------------ HUB
+  - name: hub_customer
+    columns:
+      - name: customer_hk
+        data_tests: [unique, not_null]
+      - name: customer_code
+        data_tests: [unique, not_null]
+
+  - name: hub_web_account
+    columns:
+      - name: web_account_hk
+        data_tests: [unique, not_null]
+      - name: web_account_id
+        data_tests: [unique, not_null]
+
+  - name: hub_product
+    columns:
+      - name: product_hk
+        data_tests: [unique, not_null]
+      - name: product_sku
+        data_tests: [unique, not_null]
+
+  - name: hub_order
+    columns:
+      - name: order_hk
+        data_tests: [unique, not_null]
+      - name: order_number
+        data_tests: [unique, not_null]
+
+  - name: hub_reseller
+    columns:
+      - name: reseller_hk
+        data_tests: [unique, not_null]
+      - name: reseller_code
+        data_tests: [unique, not_null]
+
+  - name: hub_territory
+    columns:
+      - name: territory_hk
+        data_tests: [unique, not_null]
+      - name: territory_code
+        data_tests: [unique, not_null]
+
+  - name: hub_return_ticket
+    columns:
+      - name: return_ticket_hk
+        data_tests: [unique, not_null]
+      - name: ticket_id
+        data_tests: [unique, not_null]
+
+  # ------------------------------------------------------------------ LINK
+  - name: link_account_customer
+    columns:
+      - name: link_account_customer_hk
+        data_tests: [unique, not_null]
+      - name: web_account_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_web_account'), field: web_account_hk}}
+      - name: customer_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_customer'), field: customer_hk}}
+
+  - name: link_customer_territory
+    columns:
+      - name: link_customer_territory_hk
+        data_tests: [unique, not_null]
+      - name: customer_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_customer'), field: customer_hk}}
+      - name: territory_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_territory'), field: territory_hk}}
+
+  - name: link_order_account
+    columns:
+      - name: link_order_account_hk
+        data_tests: [unique, not_null]
+      - name: order_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_order'), field: order_hk}}
+      - name: web_account_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_web_account'), field: web_account_hk}}
+
+  - name: link_order_line
+    columns:
+      - name: link_order_line_hk
+        data_tests: [unique, not_null]
+      - name: order_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_order'), field: order_hk}}
+      - name: product_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_product'), field: product_hk}}
+      - name: line_no
+        data_tests: [not_null]
+
+  - name: link_order_reseller
+    columns:
+      - name: link_order_reseller_hk
+        data_tests: [unique, not_null]
+      - name: order_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_order'), field: order_hk}}
+      - name: reseller_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_reseller'), field: reseller_hk}}
+
+  - name: link_reseller_territory
+    columns:
+      - name: link_reseller_territory_hk
+        data_tests: [unique, not_null]
+      - name: reseller_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_reseller'), field: reseller_hk}}
+      - name: territory_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_territory'), field: territory_hk}}
+
+  - name: link_return_order_product
+    columns:
+      - name: link_return_order_product_hk
+        data_tests: [unique, not_null]
+      - name: return_ticket_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_return_ticket'), field: return_ticket_hk}}
+      - name: order_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_order'), field: order_hk}}
+      - name: product_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_product'), field: product_hk}}
+
+  - name: nh_link_shipment_event
+    columns:
+      - name: link_shipment_event_hk
+        data_tests: [unique, not_null]
+      - name: order_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_order'), field: order_hk}}
+
+  - name: sal_product
+    columns:
+      - name: sal_product_hk
+        data_tests: [unique, not_null]
+      - name: product_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_product'), field: product_hk}}
+      - name: new_product_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_product'), field: product_hk}}
+
+  # ------------------------------------------------------------------ SATELLITE (cha phải tồn tại)
+  - name: sat_customer_profile
+    columns:
+      - name: customer_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('hub_customer'), field: customer_hk}}}]
+  - name: sat_customer_status
+    columns:
+      - name: customer_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('hub_customer'), field: customer_hk}}}]
+  - name: sat_customer_email
+    columns:
+      - name: customer_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('hub_customer'), field: customer_hk}}}]
+  - name: sat_customer_status_tracking
+    columns:
+      - name: customer_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('hub_customer'), field: customer_hk}}}]
+      - name: status
+        data_tests:
+          - accepted_values: {arguments: {values: ['I', 'D']}}
+  - name: ma_sat_customer_address
+    columns:
+      - name: customer_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('hub_customer'), field: customer_hk}}}]
+      - name: address_type
+        data_tests: [not_null]
+  - name: sat_web_account_shop
+    columns:
+      - name: web_account_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('hub_web_account'), field: web_account_hk}}}]
+  - name: sat_product_erp
+    columns:
+      - name: product_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('hub_product'), field: product_hk}}}]
+  - name: sat_territory_erp
+    columns:
+      - name: territory_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('hub_territory'), field: territory_hk}}}]
+  - name: sat_reseller
+    columns:
+      - name: reseller_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('hub_reseller'), field: reseller_hk}}}]
+  - name: sat_order_shop
+    columns:
+      - name: order_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('hub_order'), field: order_hk}}}]
+  - name: sat_return_ticket
+    columns:
+      - name: return_ticket_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('hub_return_ticket'), field: return_ticket_hk}}}]
+  - name: sat_order_line_shop
+    columns:
+      - name: link_order_line_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('link_order_line'), field: link_order_line_hk}}}]
+  - name: sat_order_line_reseller
+    columns:
+      - name: link_order_line_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('link_order_line'), field: link_order_line_hk}}}]
+  - name: eff_sat_customer_territory
+    columns:
+      - name: link_customer_territory_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('link_customer_territory'), field: link_customer_territory_hk}}}]
+  - name: eff_sat_reseller_territory
+    columns:
+      - name: link_reseller_territory_hk
+        data_tests: [not_null, {relationships: {arguments: {to: ref('link_reseller_territory'), field: link_reseller_territory_hk}}}]
+
+  # ------------------------------------------------------------------ REFERENCE
+  - name: ref_fx_rates
+    columns:
+      - name: fx_rate_key
+        data_tests: [unique, not_null]
+      - name: units_per_usd
+        data_tests: [not_null]
