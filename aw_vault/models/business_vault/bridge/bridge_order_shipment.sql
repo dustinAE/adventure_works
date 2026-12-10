@@ -10,15 +10,16 @@ with orders as (
 )
 select 
     o.order_hk,
-    se.shipment_event_hk,
-    se.event_id, 
+    se.link_shipment_event_hk,
+    se.event_id,
     se.event_type,
     se.event_ts,
-    se.warehouse_code,
+    se.warehouse_code, 
     se.carrier
-from order as o
+from orders as o
 join shipments_event as se
     on o.order_hk = se.order_hk
+
 
 
 
