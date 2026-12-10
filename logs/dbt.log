@@ -363,3 +363,86 @@ Runtime Error
 [0m09:16:53.493802 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x773f51bbb100>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x773f51bfd7f0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x773f51bf27a0>]}
 [0m09:16:53.494060 [debug] [MainThread]: Flushing usage events
 [0m09:16:55.586976 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m20:19:13.576462 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001F751CCA660>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001F752F03D90>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001F752F039D0>]}
+
+
+============================== 20:19:13.580071 | 47b685d3-d294-478c-ac15-81c36dae8e95 ==============================
+[0m20:19:13.580071 [info ] [MainThread]: Running with dbt=1.11.15
+[0m20:19:13.580594 [debug] [MainThread]: running dbt with arguments {'version_check': 'True', 'no_print': 'None', 'static_parser': 'True', 'target_path': 'None', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'printer_width': '80', 'write_json': 'True', 'introspect': 'True', 'log_cache_events': 'False', 'empty': 'None', 'cache_selected_only': 'False', 'fail_fast': 'False', 'debug': 'False', 'log_format': 'default', 'profiles_dir': 'C:\\Users\\trand\\.dbt', 'send_anonymous_usage_stats': 'True', 'quiet': 'False', 'warn_error': 'None', 'partial_parse': 'True', 'indirect_selection': 'eager', 'invocation_command': 'dbt deps', 'use_colors': 'True', 'use_experimental_parser': 'False', 'log_path': 'logs'}
+[0m20:19:13.581157 [error] [MainThread]: Encountered an error:
+Runtime Error
+  No dbt_project.yml found at expected path C:\Users\trand\Desktop\dustin\adventure_works\dbt_project.yml
+  Verify that each entry within packages.yml (and their transitive dependencies) contains a file named dbt_project.yml
+  
+[0m20:19:13.582007 [debug] [MainThread]: Command `dbt deps` failed at 20:19:13.581896 after 0.12 seconds
+[0m20:19:13.582285 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001F752EFE2C0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001F752D731D0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001F752F359D0>]}
+[0m20:19:13.582560 [debug] [MainThread]: Flushing usage events
+[0m20:19:14.733618 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m20:19:22.138106 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002240BFCA660>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002240D1FFD90>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002240D1FF9D0>]}
+
+
+============================== 20:19:22.141782 | a2c4d43e-dd58-452d-8a0d-c9a900825661 ==============================
+[0m20:19:22.141782 [info ] [MainThread]: Running with dbt=1.11.15
+[0m20:19:22.142399 [debug] [MainThread]: running dbt with arguments {'static_parser': 'True', 'no_print': 'None', 'version_check': 'True', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'target_path': 'None', 'printer_width': '80', 'write_json': 'True', 'empty': 'None', 'log_cache_events': 'False', 'introspect': 'True', 'cache_selected_only': 'False', 'log_format': 'default', 'debug': 'False', 'fail_fast': 'False', 'partial_parse': 'True', 'send_anonymous_usage_stats': 'True', 'quiet': 'False', 'warn_error': 'None', 'profiles_dir': 'C:\\Users\\trand\\.dbt', 'use_colors': 'True', 'invocation_command': 'dbt deps', 'indirect_selection': 'eager', 'use_experimental_parser': 'False', 'log_path': 'logs'}
+[0m20:19:22.142956 [error] [MainThread]: Encountered an error:
+Runtime Error
+  No dbt_project.yml found at expected path C:\Users\trand\Desktop\dustin\adventure_works\dbt_project.yml
+  Verify that each entry within packages.yml (and their transitive dependencies) contains a file named dbt_project.yml
+  
+[0m20:19:22.143833 [debug] [MainThread]: Command `dbt deps` failed at 20:19:22.143729 after 0.13 seconds
+[0m20:19:22.144115 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002240D2022C0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002240D0731D0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002240D2359D0>]}
+[0m20:19:22.144394 [debug] [MainThread]: Flushing usage events
+[0m20:19:23.480410 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m20:19:40.563243 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000021B147AA660>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000021B159E3D90>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000021B159E39D0>]}
+
+
+============================== 20:19:40.567118 | 72b1d80a-8fd8-4461-8f5a-0685eeb47f7f ==============================
+[0m20:19:40.567118 [info ] [MainThread]: Running with dbt=1.11.15
+[0m20:19:40.567801 [debug] [MainThread]: running dbt with arguments {'static_parser': 'True', 'no_print': 'None', 'version_check': 'True', 'target_path': 'None', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'printer_width': '80', 'write_json': 'True', 'introspect': 'True', 'log_cache_events': 'False', 'empty': 'None', 'cache_selected_only': 'False', 'fail_fast': 'False', 'debug': 'False', 'log_format': 'default', 'profiles_dir': 'C:\\Users\\trand\\.dbt', 'send_anonymous_usage_stats': 'True', 'quiet': 'False', 'warn_error': 'None', 'partial_parse': 'True', 'indirect_selection': 'eager', 'invocation_command': 'dbt deps', 'use_colors': 'True', 'use_experimental_parser': 'False', 'log_path': 'logs'}
+[0m20:19:40.568427 [error] [MainThread]: Encountered an error:
+Runtime Error
+  No dbt_project.yml found at expected path C:\Users\trand\Desktop\dustin\adventure_works\dbt_project.yml
+  Verify that each entry within packages.yml (and their transitive dependencies) contains a file named dbt_project.yml
+  
+[0m20:19:40.569487 [debug] [MainThread]: Command `dbt deps` failed at 20:19:40.569378 after 0.13 seconds
+[0m20:19:40.569782 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000021B159DE2C0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000021B158531D0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000021B15A159D0>]}
+[0m20:19:40.570077 [debug] [MainThread]: Flushing usage events
+[0m20:19:41.584346 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m20:46:03.069546 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000014B7DD46660>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000014B7EF7FD90>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000014B7EF7F9D0>]}
+
+
+============================== 20:46:03.074190 | e8249abd-caf9-45c4-8dcb-1cdf7f7d5b3e ==============================
+[0m20:46:03.074190 [info ] [MainThread]: Running with dbt=1.11.15
+[0m20:46:03.074738 [debug] [MainThread]: running dbt with arguments {'static_parser': 'True', 'no_print': 'None', 'version_check': 'True', 'target_path': 'None', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'printer_width': '80', 'write_json': 'True', 'introspect': 'True', 'log_cache_events': 'False', 'empty': 'None', 'cache_selected_only': 'False', 'fail_fast': 'False', 'debug': 'False', 'log_format': 'default', 'partial_parse': 'True', 'send_anonymous_usage_stats': 'True', 'quiet': 'False', 'warn_error': 'None', 'profiles_dir': 'C:\\Users\\trand\\.dbt', 'invocation_command': 'dbt debug', 'indirect_selection': 'eager', 'use_colors': 'True', 'use_experimental_parser': 'False', 'log_path': 'logs'}
+[0m20:46:03.087824 [info ] [MainThread]: dbt version: 1.11.15
+[0m20:46:03.088303 [info ] [MainThread]: python version: 3.13.18
+[0m20:46:03.088690 [info ] [MainThread]: python path: C:\Users\trand\Desktop\dustin\adventure_works\.venv\Scripts\python.exe
+[0m20:46:03.089163 [info ] [MainThread]: os info: Windows-11-10.0.26300-SP0
+[0m20:46:03.089525 [info ] [MainThread]: Using profiles dir at C:\Users\trand\.dbt
+[0m20:46:03.089810 [info ] [MainThread]: Using profiles.yml file at C:\Users\trand\.dbt\profiles.yml
+[0m20:46:03.090058 [info ] [MainThread]: Using dbt_project.yml file at C:\Users\trand\Desktop\dustin\adventure_works\dbt_project.yml
+[0m20:46:03.090382 [info ] [MainThread]: Configuration:
+[0m20:46:03.090777 [info ] [MainThread]:   profiles.yml file [[31mERROR not found[0m]
+[0m20:46:03.091273 [info ] [MainThread]:   dbt_project.yml file [[31mERROR not found[0m]
+[0m20:46:03.091690 [info ] [MainThread]: Required dependencies:
+[0m20:46:03.092110 [debug] [MainThread]: Executing "git --help"
+[0m20:46:03.130933 [debug] [MainThread]: STDOUT: "b"usage: git [-v | --version] [-h | --help] [-C <path>] [-c <name>=<value>]\n           [--exec-path[=<path>]] [--html-path] [--man-path] [--info-path]\n           [-p | --paginate | -P | --no-pager] [--no-replace-objects] [--no-lazy-fetch]\n           [--no-optional-locks] [--no-advice] [--bare] [--git-dir=<path>]\n           [--work-tree=<path>] [--namespace=<name>] [--config-env=<name>=<envvar>]\n           <command> [<args>]\n\nThese are common Git commands used in various situations:\n\nstart a working area (see also: git help tutorial)\n   clone      Clone a repository into a new directory\n   init       Create an empty Git repository or reinitialize an existing one\n\nwork on the current change (see also: git help everyday)\n   add        Add file contents to the index\n   mv         Move or rename a file, a directory, or a symlink\n   restore    Restore working tree files\n   rm         Remove files from the working tree and from the index\n\nexamine the history and state (see also: git help revisions)\n   bisect     Use binary search to find the commit that introduced a bug\n   diff       Show changes between commits, commit and working tree, etc\n   grep       Print lines matching a pattern\n   log        Show commit logs\n   show       Show various types of objects\n   status     Show the working tree status\n\ngrow, mark and tweak your common history\n   backfill   Download missing objects in a partial clone\n   branch     List, create, or delete branches\n   commit     Record changes to the repository\n   history    EXPERIMENTAL: Rewrite history\n   merge      Join two or more development histories together\n   rebase     Reapply commits on top of another base tip\n   reset      Set `HEAD` or the index to a known state\n   switch     Switch branches\n   tag        Create, list, delete or verify tags\n\ncollaborate (see also: git help workflows)\n   fetch      Download objects and refs from another repository\n   pull       Fetch from and integrate with another repository or a local branch\n   push       Update remote refs along with associated objects\n\n'git help -a' and 'git help -g' list available subcommands and some\nconcept guides. See 'git help <command>' or 'git help <concept>'\nto read about a specific subcommand or concept.\nSee 'git help git' for an overview of the system.\n""
+[0m20:46:03.131408 [debug] [MainThread]: STDERR: "b''"
+[0m20:46:03.131764 [info ] [MainThread]:  - git [[32mOK found[0m]
+
+[0m20:46:03.132133 [info ] [MainThread]: Connection test skipped since no profile was found
+[0m20:46:03.132526 [info ] [MainThread]: [31m2 checks failed:[0m
+[0m20:46:03.132812 [info ] [MainThread]: dbt looked for a profiles.yml file in C:\Users\trand\.dbt\profiles.yml, but did
+not find one. For more information on configuring your profile, consult the
+documentation:
+
+https://docs.getdbt.com/docs/configure-your-profile
+
+
+[0m20:46:03.133097 [info ] [MainThread]: Project loading failed for the following reason:
+ project path <C:\Users\trand\Desktop\dustin\adventure_works\dbt_project.yml> not found
+
+[0m20:46:03.133927 [debug] [MainThread]: Command `dbt debug` failed at 20:46:03.133817 after 0.17 seconds
+[0m20:46:03.134236 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000014B7EF836F0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000014B7EDF2E70>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000014B7EFB5F20>]}
+[0m20:46:03.134559 [debug] [MainThread]: Flushing usage events
+[0m20:46:04.793447 [debug] [MainThread]: An error was encountered while trying to flush usage events
