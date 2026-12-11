@@ -24,9 +24,6 @@ models:
     intermediate:          # soft rules: đổi tên, ép kiểu, trim, chuẩn hoá; + cột hash của automate_dv.stage
       +materialized: view
       +schema: intermediate
-    marts:                # information marts (star schema) — check.py chấm các bảng ở đây
-      +materialized: table
-      +schema: marts
     raw_vault:            # insert-only: hub, link, sat, ma_sat, eff_sat, ref
       +materialized: incremental
       +schema: raw_vault
