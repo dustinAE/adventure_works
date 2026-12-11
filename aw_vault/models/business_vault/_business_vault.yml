@@ -1,0 +1,291 @@
+version: 2
+
+models:
+  # ── AS-OF DATES ───────────────────────────────────────
+  - name: as_of_dates
+    description: "Date spine cho PIT/bridge. 1 dòng / ngày từ ngày đầu tiên đến ngày cuối cùng có dữ liệu."
+    columns:
+      - name: as_of_date
+        tests:
+          - unique
+          - not_null
+
+  # ── PIT (grain: hub_key + as_of_date) ────────────────
+  - name: pit_customer
+    description: "PIT customer → profile, email, status satellites."
+    columns:
+      - name: customer_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hub_customer')
+              field: customer_hk
+      - name: as_of_date
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - customer_hk
+            - as_of_date
+
+  - name: pit_product
+    description: "PIT product → sat_product_erp."
+    columns:
+      - name: product_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hub_product')
+              field: product_hk
+      - name: as_of_date
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - product_hk
+            - as_of_date
+
+  - name: pit_order
+    description: "PIT order → sat_order_shop."
+    columns:
+      - name: order_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hub_order')
+              field: order_hk
+      - name: as_of_date
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - order_hk
+            - as_of_date
+
+  - name: pit_reseller
+    description: "PIT reseller → sat_reseller."
+    columns:
+      - name: reseller_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hub_reseller')
+              field: reseller_hk
+      - name: as_of_date
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - reseller_hk
+            - as_of_date
+
+  # ── BRIDGE ────────────────────────────────────────────
+  - name: bridge_order_line
+    description: "Gộp order line shop + reseller, latest version. Grain: 1 row / order line."
+    columns:
+      - name: link_order_line_hk
+        tests:
+          - unique
+          - not_null
+      - name: order_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hub_order')
+              field: order_hk
+      - name: product_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hub_product')
+              field: product_hk
+      - name: channel
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['shop', 'reseller']
+      - name: order_date
+        tests:
+          - not_null
+      - name: quantity
+        tests:
+          - not_null
+      - name: unit_price
+        tests:
+          - not_null
+      - name: currency_code
+        tests:
+          - not_null
+      - name: line_amount
+        tests:
+          - not_null
+
+  - name: bridge_customer_order
+    description: "Customer → web account → order. Grain: 1 row / (customer, order)."
+    columns:
+      - name: customer_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hub_customer')
+              field: customer_hk
+      - name: web_account_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hub_web_account')
+              field: web_account_hk
+      - name: order_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hub_order')
+              field: order_hk
+
+  - name: bridge_order_shipment
+    description: "Order → shipment events."
+    columns:
+      - name: order_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hub_order')
+              field: order_hk
+      - name: link_shipment_event_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('nh_link_shipment_event')
+              field: link_shipment_event_hk
+      - name: event_id
+        tests:
+          - not_null
+      - name: event_type
+        tests:
+          - not_null
+
+  - name: bridge_return_order_product
+    description: "Return ticket → order + product."
+    columns:
+      - name: return_ticket_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hub_return_ticket')
+              field: return_ticket_hk
+      - name: order_hk
+        tests:
+          - relationships:
+              to: ref('hub_order')
+              field: order_hk
+      - name: product_hk
+        tests:
+          - relationships:
+              to: ref('hub_product')
+              field: product_hk
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['requested', 'approved', 'rejected', 'refunded']
+
+  # ── SOFT RULE ─────────────────────────────────────────
+  - name: bv_fx_rate_daily
+    description: "Tỷ giá hàng ngày (gap-filled). Grain: rate_date + base_currency + quote_currency."
+    columns:
+      - name: rate_date
+        tests:
+          - not_null
+      - name: base_currency
+        tests:
+          - not_null
+      - name: quote_currency
+        tests:
+          - not_null
+      - name: units_per_usd
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - rate_date
+            - base_currency
+            - quote_currency
+
+  # ── BUSINESS SATELLITES ───────────────────────────────
+  - name: bsat_order_line_usd
+    description: "Order line + FX → USD. Grain: 1 row / order line."
+    columns:
+      - name: link_order_line_hk
+        tests:
+          - unique
+          - not_null
+      - name: line_amount
+        tests:
+          - not_null
+      - name: units_per_usd
+        tests:
+          - not_null
+      - name: line_amount_usd
+        tests:
+          - not_null
+
+  - name: bv_sat_order_line_amount
+    description: "Order line gross/discount/net + USD. Grain: 1 row / order line."
+    columns:
+      - name: link_order_line_hk
+        tests:
+          - unique
+          - not_null
+      - name: gross_amount
+        tests:
+          - not_null
+      - name: net_amount
+        tests:
+          - not_null
+      - name: net_amount_usd
+        tests:
+          - not_null
+      - name: units_per_usd
+        tests:
+          - not_null
+
+  - name: bv_sat_product_resolved
+    description: "Product resolved (SAL) + enriched category. Grain: 1 row / product."
+    columns:
+      - name: product_hk
+        tests:
+          - unique
+          - not_null
+      - name: original_product_hk
+        tests:
+          - not_null
+      - name: product_name
+        tests:
+          - not_null
+
+  - name: bv_sat_customer_current_territory
+    description: "Territory hiện tại (đang mở) của mỗi customer."
+    columns:
+      - name: customer_hk
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('hub_customer')
+              field: customer_hk
+      - name: territory_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hub_territory')
+              field: territory_hk
+      - name: territory_code
+        tests:
+          - not_null
+      - name: currency_code
+        tests:
+          - not_null

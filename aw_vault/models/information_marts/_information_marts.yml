@@ -1,0 +1,193 @@
+version: 2
+
+models:
+  # ── DIMENSIONS ────────────────────────────────────────
+  - name: dim_customer
+    description: "Dimension khách hàng. Grain: 1 row / customer."
+    columns:
+      - name: customer_hk
+        tests:
+          - unique
+          - not_null
+      - name: customer_code
+        tests:
+          - unique
+          - not_null
+      - name: first_name
+        tests:
+          - not_null
+      - name: last_name
+        tests:
+          - not_null
+      - name: gender
+        tests:
+          - accepted_values:
+              values: ['M', 'F']
+
+  - name: dim_product
+    description: "Dimension sản phẩm (resolved + category). Grain: 1 row / product."
+    columns:
+      - name: product_hk
+        tests:
+          - unique
+          - not_null
+      - name: product_sku
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        tests:
+          - not_null
+
+  - name: dim_territory
+    description: "Dimension territory. Grain: 1 row / territory."
+    columns:
+      - name: territory_hk
+        tests:
+          - unique
+          - not_null
+      - name: territory_code
+        tests:
+          - unique
+          - not_null
+      - name: region
+        tests:
+          - not_null
+      - name: country
+        tests:
+          - not_null
+      - name: currency_code
+        tests:
+          - not_null
+
+  - name: dim_reseller
+    description: "Dimension đại lý + territory hiện tại. Grain: 1 row / reseller."
+    columns:
+      - name: reseller_hk
+        tests:
+          - unique
+          - not_null
+      - name: reseller_code
+        tests:
+          - unique
+          - not_null
+      - name: reseller_name
+        tests:
+          - not_null
+      - name: territory_hk
+        tests:
+          - relationships:
+              to: ref('dim_territory')
+              field: territory_hk
+
+  - name: dim_calendar
+    description: "Dimension lịch ngày. Grain: 1 row / calendar_date."
+    columns:
+      - name: calendar_date
+        tests:
+          - unique
+          - not_null
+      - name: year
+        tests:
+          - not_null
+      - name: month
+        tests:
+          - not_null
+      - name: day_name
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+  # ── FACTS ─────────────────────────────────────────────
+  - name: fct_sales
+    description: "Fact bán hàng. Grain: 1 row / order line."
+    columns:
+      - name: link_order_line_hk
+        tests:
+          - unique
+          - not_null
+      - name: order_number
+        tests:
+          - not_null
+      - name: order_hk
+        tests:
+          - not_null
+      - name: product_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: product_hk
+      - name: calendar_date
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_calendar')
+              field: calendar_date
+      - name: channel
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['shop', 'reseller']
+      - name: quantity
+        tests:
+          - not_null
+      - name: net_amount
+        tests:
+          - not_null
+      - name: net_amount_usd
+        tests:
+          - not_null
+
+  - name: fct_returns
+    description: "Fact trả hàng. Grain: 1 row / return ticket."
+    columns:
+      - name: return_ticket_hk
+        tests:
+          - unique
+          - not_null
+      - name: ticket_id
+        tests:
+          - unique
+          - not_null
+      - name: order_hk
+        tests:
+          - not_null
+      - name: product_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: product_hk
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['requested', 'approved', 'rejected', 'refunded']
+      - name: quantity
+        tests:
+          - not_null
+
+  - name: fct_shipments
+    description: "Fact sự kiện vận chuyển. Grain: 1 row / shipment event."
+    columns:
+      - name: link_shipment_event_hk
+        tests:
+          - unique
+          - not_null
+      - name: order_number
+        tests:
+          - not_null
+      - name: order_hk
+        tests:
+          - not_null
+      - name: event_id
+        tests:
+          - not_null
+      - name: event_type
+        tests:
+          - not_null
+      - name: event_ts
+        tests:
+          - not_null

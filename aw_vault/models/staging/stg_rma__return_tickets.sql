@@ -15,7 +15,7 @@ SELECT
     TRIM(reason) AS reason,
     TRIM(status) AS status,
     refund_amount,
-    UPPER(TRIM(currency_code)) AS currency_code,
+    COALESCE(UPPER(TRIM(currency_code)),'N/A') AS currency_code,
     created_at,
     updated_at,
     _loaded_at

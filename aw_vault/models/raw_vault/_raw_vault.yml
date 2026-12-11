@@ -231,3 +231,212 @@ models:
         data_tests: [unique, not_null]
       - name: units_per_usd
         data_tests: [not_null]
+
+  # ------------------------------------------------------------------ HASHED STAGE
+  - name: stg_crm__customers_hashed
+    description: "Hashed staging CRM customers (mọi extract, có watermark)."
+    columns:
+      - name: customer_hk
+        data_tests: [not_null]
+      - name: territory_hk
+        data_tests: [not_null]
+      - name: link_customer_territory_hk
+        data_tests: [not_null]
+      - name: customer_profile_hashdiff
+        data_tests: [not_null]
+      - name: customer_status_hashdiff
+        data_tests: [not_null]
+      - name: customer_email_hashdiff
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_crm__customers_hashed_latest
+    description: "Chỉ bản chụp CRM mới nhất. Dùng cho eff_sat_customer_territory."
+    columns:
+      - name: customer_hk
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_crm__customer_addresses_hashed
+    description: "Hashed staging địa chỉ khách hàng (mọi extract)."
+    columns:
+      - name: customer_hk
+        data_tests: [not_null]
+      - name: customer_address_hashdiff
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_crm__customer_addresses_hashed_latest
+    description: "Chỉ bản chụp địa chỉ mới nhất. Dùng cho ma_sat_customer_address."
+    columns:
+      - name: customer_hk
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_erp__products_hashed
+    description: "Hashed staging sản phẩm ERP."
+    columns:
+      - name: product_hk
+        data_tests: [not_null]
+      - name: product_erp_hashdiff
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_erp__sku_changes_hashed
+    description: "Hashed staging đổi mã SKU."
+    columns:
+      - name: product_hk
+        data_tests: [not_null]
+      - name: new_product_hk
+        data_tests: [not_null]
+      - name: sal_product_hk
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_erp__territories_hashed
+    description: "Hashed staging territory ERP."
+    columns:
+      - name: territory_hk
+        data_tests: [not_null]
+      - name: territory_hashdiff
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_ref__fx_rates_hashed
+    description: "Hashed staging tỷ giá (không dùng hash key, dùng fx_rate_key)."
+    columns:
+      - name: fx_rate_key
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_reseller__order_lines_hashed
+    description: "Hashed staging đơn hàng đại lý."
+    columns:
+      - name: order_hk
+        data_tests: [not_null]
+      - name: reseller_hk
+        data_tests: [not_null]
+      - name: product_hk
+        data_tests: [not_null]
+      - name: link_order_reseller_hk
+        data_tests: [not_null]
+      - name: link_order_line_hk
+        data_tests: [not_null]
+      - name: order_line_reseller_hashdiff
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_reseller__resellers_hashed
+    description: "Hashed staging danh sách đại lý."
+    columns:
+      - name: reseller_hk
+        data_tests: [not_null]
+      - name: territory_hk
+        data_tests: [not_null]
+      - name: link_reseller_territory_hk
+        data_tests: [not_null]
+      - name: reseller_hashdiff
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_rma__return_tickets_hashed
+    description: "Hashed staging ticket trả hàng."
+    columns:
+      - name: return_ticket_hk
+        data_tests: [not_null]
+      - name: order_hk
+        data_tests: [not_null]
+      - name: product_hk
+        data_tests: [not_null]
+      - name: link_return_order_product_hk
+        data_tests: [not_null]
+      - name: return_ticket_hashdiff
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_shop__accounts_hashed
+    description: "Hashed staging tài khoản web. customer_hk có thể NULL khi CRM chưa đồng bộ."
+    columns:
+      - name: web_account_hk
+        data_tests: [not_null]
+      - name: link_account_customer_hk
+        data_tests: [not_null]
+      - name: web_account_hashdiff
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_shop__orders_hashed
+    description: "Hashed staging đơn hàng web."
+    columns:
+      - name: order_hk
+        data_tests: [not_null]
+      - name: web_account_hk
+        data_tests: [not_null]
+      - name: link_order_account_hk
+        data_tests: [not_null]
+      - name: order_shop_hashdiff
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_shop__order_lines_hashed
+    description: "Hashed staging chi tiết đơn hàng web."
+    columns:
+      - name: order_hk
+        data_tests: [not_null]
+      - name: product_hk
+        data_tests: [not_null]
+      - name: link_order_line_hk
+        data_tests: [not_null]
+      - name: order_line_shop_hashdiff
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
+
+  - name: stg_wms__shipment_events_hashed
+    description: "Hashed staging sự kiện kho/vận chuyển."
+    columns:
+      - name: order_hk
+        data_tests: [not_null]
+      - name: link_shipment_event_hk
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: load_datetime
+        data_tests: [not_null]
