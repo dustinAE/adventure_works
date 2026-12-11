@@ -15,6 +15,7 @@ dependencies = [
     "snowflake-connector-python[pandas]>=3.12",
     "pandas>=2.0",
     "cryptography>=42",
+    "dbt-metricflow[duckdb]>=0.16.0",
 ]
 
 [tool.uv]
