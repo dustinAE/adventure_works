@@ -3,6 +3,6 @@ aw_vault:
   outputs:
     dev:
       type: duckdb
-      path: /opt/airflow/dbt/lab.duckdb
+      path: /usr/local/airflow/include/dbt/lab.duckdb
       schema: dev
       threads: 4
