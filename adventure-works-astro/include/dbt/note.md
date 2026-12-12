@@ -1,1 +1,0 @@
-![stuck ở multi active](image.png)
