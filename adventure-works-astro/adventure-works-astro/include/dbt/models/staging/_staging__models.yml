@@ -1,0 +1,338 @@
+version: 2
+
+models:
+  # ── CRM ────────────────────────────────────────────────
+  # NOTE 
+  # CRM: Extract đầy đủ mỗi ngày, append
+  # ERP:  Trạng thái hiện tại, ghi đè -- không lưu lịch sử 
+  # SHOP: accounts, orders ghi đè; order_lines append
+  # reseller: File tuần (thứ Hai), append 
+  # wms: Log sự kiện, append, at-least-once
+  # ra: Ghi đè trạng thái
+  # ref: Append
+
+  - name: stg_crm__customers
+    description: "Khách hàng CRM. Extract đầy đủ mỗi ngày (append), có watermark lọc batch mới."
+    columns:
+      - name: customer_code
+        tests:
+          - not_null
+      - name: email
+        tests:
+          - not_null
+      - name: _loaded_at
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - customer_code
+            - _extract_date
+
+  - name: stg_crm__customer_addresses
+    description: "Địa chỉ khách hàng (multi-active). Extract đầy đủ mỗi ngày."
+    columns:
+      - name: customer_code
+        tests:
+          - not_null
+      - name: address_type
+        tests:
+          - not_null
+      - name: country_code
+        tests:
+          - not_null
+      - name: _loaded_at
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - customer_code
+            - address_type
+            - _extract_date
+
+  # ── ERP ────────────────────────────────────────────────
+  - name: stg_erp__products
+    description: "Sản phẩm ERP. Ghi đè: 1 dòng / product_key."
+    columns:
+      - name: product_key
+        tests:
+          - unique
+          - not_null
+      - name: product_sku
+        tests:
+          - not_null
+      - name: product_subcategory_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_erp__product_subcategories')
+              field: product_subcategory_key
+      - name: _loaded_at
+        tests:
+          - not_null
+
+  - name: stg_erp__product_categories
+    description: "Danh mục sản phẩm cấp 1."
+    columns:
+      - name: product_category_key
+        tests:
+          - unique
+          - not_null
+      - name: category_name
+        tests:
+          - not_null
+      - name: _loaded_at
+        tests:
+          - not_null
+
+  - name: stg_erp__product_subcategories
+    description: "Danh mục sản phẩm cấp 2."
+    columns:
+      - name: product_subcategory_key
+        tests:
+          - unique
+          - not_null
+      - name: subcategory_name
+        tests:
+          - not_null
+      - name: product_category_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_erp__product_categories')
+              field: product_category_key
+      - name: _loaded_at
+        tests:
+          - not_null
+
+  - name: stg_erp__sku_changes
+    description: "Nhật ký đổi mã SKU."
+    columns:
+      - name: old_sku
+        tests:
+          - not_null
+      - name: new_sku
+        tests:
+          - not_null
+      - name: product_key
+        tests:
+          - not_null
+      - name: effective_date
+        tests:
+          - not_null
+      - name: _loaded_at
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - old_sku
+            - new_sku
+            - effective_date
+
+  - name: stg_erp__territories
+    description: "10 territory. Ghi đè."
+    columns:
+      - name: sales_territory_key
+        tests:
+          - unique
+          - not_null
+      - name: territory_code
+        tests:
+          - unique
+          - not_null
+      - name: currency_code
+        tests:
+          - not_null
+      - name: _loaded_at
+        tests:
+          - not_null
+
+  # ── REF ────────────────────────────────────────────────
+  - name: stg_ref__calendar
+    description: "Lịch ngày."
+    columns:
+      - name: calendar_date
+        tests:
+          - unique
+          - not_null
+      - name: _loaded_at
+        tests:
+          - not_null
+
+  - name: stg_ref__fx_rates
+    description: "Tỷ giá USD ngày làm việc."
+    columns:
+      - name: rate_date
+        tests:
+          - not_null
+      - name: base_currency
+        tests:
+          - not_null
+      - name: quote_currency
+        tests:
+          - not_null
+      - name: units_per_usd
+        tests:
+          - not_null
+      - name: _loaded_at
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - rate_date
+            - base_currency
+            - quote_currency
+
+  # ── RESELLER ───────────────────────────────────────────
+  - name: stg_reseller__resellers
+    description: "Danh sách đại lý B2B. Ghi đè."
+    columns:
+      - name: reseller_code
+        tests:
+          - unique
+          - not_null
+      - name: reseller_name
+        tests:
+          - not_null
+      - name: territory_code
+        tests:
+          - not_null
+      - name: _loaded_at
+        tests:
+          - not_null
+
+  - name: stg_reseller__order_lines
+    description: "Đơn hàng đại lý (file phẳng theo tuần). File có thể gửi lại."
+    columns:
+      - name: order_ref
+        tests:
+          - not_null
+      - name: line_no
+        tests:
+          - not_null
+      - name: reseller_code
+        tests:
+          - not_null
+      - name: product_sku
+        tests:
+          - not_null
+      - name: currency_code
+        tests:
+          - not_null
+      - name: _loaded_at
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - order_ref
+            - line_no
+            - _file_name
+
+  # ── RMA ────────────────────────────────────────────────
+  - name: stg_rma__return_tickets
+    description: "Ticket trả hàng. Trạng thái ghi đè."
+    columns:
+      - name: ticket_id
+        tests:
+          - unique
+          - not_null
+      - name: order_number
+        tests:
+          - not_null
+      - name: product_sku
+        tests:
+          - not_null
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['requested', 'approved', 'rejected', 'refunded']
+      - name: currency_code
+        tests:
+          - not_null
+      - name: _loaded_at
+        tests:
+          - not_null
+
+  # ── SHOP ───────────────────────────────────────────────
+  - name: stg_shop__accounts
+    description: "Tài khoản web store. Ghi đè."
+    columns:
+      - name: web_account_id
+        tests:
+          - unique
+          - not_null
+      - name: email
+        tests:
+          - not_null
+      - name: _loaded_at
+        tests:
+          - not_null
+
+  - name: stg_shop__orders
+    description: "Đơn hàng web store. Trạng thái ghi đè."
+    columns:
+      - name: order_number
+        tests:
+          - unique
+          - not_null
+      - name: web_account_id
+        tests:
+          - not_null
+      - name: currency_code
+        tests:
+          - not_null
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['placed', 'paid', 'shipped', 'delivered', 'cancelled']
+      - name: _loaded_at
+        tests:
+          - not_null
+
+  - name: stg_shop__order_lines
+    description: "Chi tiết đơn hàng web. Có thể restate (cùng order_number + line_no, _loaded_at mới)."
+    columns:
+      - name: order_number
+        tests:
+          - not_null
+      - name: line_no
+        tests:
+          - not_null
+      - name: product_sku
+        tests:
+          - not_null
+      - name: _loaded_at
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - order_number
+            - line_no
+            - _loaded_at
+
+  # ── WMS ────────────────────────────────────────────────
+  - name: stg_wms__shipment_events
+    description: "Sự kiện kho/vận chuyển. At-least-once: có thể trùng lặp."
+    columns:
+      - name: event_id
+        tests:
+          - not_null
+      - name: order_ref
+        tests:
+          - not_null
+      - name: event_type
+        tests:
+          - not_null
+      - name: event_ts
+        tests:
+          - not_null
+      - name: _loaded_at
+        tests:
+          - not_null

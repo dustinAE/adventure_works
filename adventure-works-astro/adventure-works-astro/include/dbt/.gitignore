@@ -1,0 +1,15 @@
+# dữ liệu sinh ra bởi simulate.py
+lab.duckdb
+lab.duckdb.wal
+.sim_cache/
+.replay/
+
+# dbt
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# python
+.venv/
+__pycache__/

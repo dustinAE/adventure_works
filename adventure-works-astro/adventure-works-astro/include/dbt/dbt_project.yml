@@ -1,0 +1,47 @@
+name: aw_vault
+version: "1.0.0"
+config-version: 2
+profile: aw_vault
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # automate_dv: thuật toán băm cho hash key và hashdiff
+  hash: MD5
+
+models:
+  aw_vault:
+    staging:              # hard rules: đổi tên, ép kiểu, trim, chuẩn hoá; + cột hash của automate_dv.stage
+      +materialized: view
+      +schema: staging
+    intermediate:          # soft rules: đổi tên, ép kiểu, trim, chuẩn hoá; + cột hash của automate_dv.stage
+      +materialized: view
+      +schema: intermediate
+    raw_vault:            # insert-only: hub, link, sat, ma_sat, eff_sat, ref
+      +materialized: incremental
+      +schema: raw_vault
+      stage:
+        +materialized: view
+      sat:
+        # chỉ nạp dòng nguồn có load_datetime > max(load_datetime) đã có trong sat.
+        # Cần vì CRM/append-source chứa lại các ngày cũ → nếu không lọc, build lại sẽ chèn phiên bản cũ.
+        +apply_source_filter: true
+    business_vault:       # PIT, bridge, same-as link đã giải quyết, quy tắc nghiệp vụ
+      +materialized: table
+      +schema: business_vault
+    information_marts:     # star schema, snowflake schema, data marts
+      +materialized: table
+      +schema: information_marts
+
+# automate_dv chưa hỗ trợ DuckDB: dbt tìm macro duckdb__* trong project này (macros/automate_dv_duckdb.sql)
+# trước khi tìm trong package. Trên target snowflake, automate_dv dùng bản snowflake__* của chính nó.
+dispatch:
+  - macro_namespace: automate_dv
+    search_order: ["aw_vault", "automate_dv"]

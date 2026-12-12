@@ -1,0 +1,21 @@
+# Dùng: export DBT_PROFILES_DIR=.   (chạy từ thư mục aw_vault/)
+#   dbt build                    → target dev (DuckDB, lab.duckdb) — check.py chấm target này
+#   dbt build --target snowflake → Snowflake (raw phải được đẩy lên trước bằng scripts/load_snowflake.py)
+aw_vault:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: lab.duckdb
+      schema: dev
+      threads: 4
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', 'uzxobvc-xu74439') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', 'DBT') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'TRANSFORM') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH', '../rsa_key.p8') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'ADVENTUREWORKS') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'COMPUTE_WH') }}"
+      schema: AW_VAULT
+      threads: 4

@@ -1,0 +1,78 @@
+# 7 hệ thống nguồn do scripts/simulate.py sinh ra.
+# Target dev (DuckDB): schema erp, crm, ... trong lab.duckdb.
+# Target snowflake: schema <AW_RAW_SCHEMA_PREFIX><TÊN> (mặc định AWV_ERP, AWV_CRM, ...) do scripts/load_snowflake.py tạo.
+# Mọi bảng có _loaded_at = thời điểm connector nạp dòng đó (06:00 sáng hôm sau ngày nghiệp vụ).
+# Không khai báo freshness: dữ liệu nằm ở năm 2021 nên so với giờ thật luôn "cũ".
+version: 2
+
+sources:
+  - name: erp
+    description: "ERP sản xuất (AdventureWorks gốc). Bảng trạng thái HIỆN TẠI: dòng đổi thì bị ghi đè, _loaded_at mới."
+    schema: "{{ 'erp' if target.type == 'duckdb' else env_var('AW_RAW_SCHEMA_PREFIX', 'AWV_') ~ 'ERP' }}"
+    loaded_at_field: _loaded_at
+    tables:
+      - name: products
+        description: "1 dòng / product_key. product_sku là mã dùng chung với shop, reseller, rma (có thể đổi mã!)."
+      - name: product_subcategories
+      - name: product_categories
+      - name: territories
+        description: "10 territory. territory_code (US-NW, CA, GB...) là mã mà CRM và cổng đại lý dùng; shop dùng sales_territory_key."
+      - name: sku_changes
+        description: "Nhật ký đổi mã SKU (old_sku → new_sku, hiệu lực từ effective_date). Hiếm khi có dòng."
+
+  - name: crm
+    description: "CRM khách hàng. File EXTRACT ĐẦY ĐỦ mỗi ngày, nối thêm (append): mỗi ngày 1 bản chụp của mọi khách còn tồn tại."
+    schema: "{{ 'crm' if target.type == 'duckdb' else env_var('AW_RAW_SCHEMA_PREFIX', 'AWV_') ~ 'CRM' }}"
+    loaded_at_field: _loaded_at
+    tables:
+      - name: customers
+        description: "Khoá customer_code (AW000xxxxx). Khách mới từ web được đồng bộ sang CRM trễ 1 ngày. Khách bị xoá cứng thì biến mất khỏi các extract sau."
+      - name: customer_addresses
+        description: "Nhiều địa chỉ / khách (home, shipping, billing) → multi-active satellite. Cũng là extract đầy đủ mỗi ngày."
+
+  - name: shop
+    description: "Web store OLTP (khách lẻ)."
+    schema: "{{ 'shop' if target.type == 'duckdb' else env_var('AW_RAW_SCHEMA_PREFIX', 'AWV_') ~ 'SHOP' }}"
+    loaded_at_field: _loaded_at
+    tables:
+      - name: accounts
+        description: "Tài khoản web (web_account_id). crm_customer_code được điền sau khi CRM đồng bộ (trễ 1 ngày). Ghi đè."
+      - name: orders
+        description: "1 dòng / đơn, trạng thái bị GHI ĐÈ (placed → paid → shipped → delivered, hoặc cancelled). Tiền theo currency_code của territory."
+      - name: order_lines
+        description: "Chỉ thêm. Có thể có bản restate (cùng order_number + line_no, _loaded_at mới hơn)."
+
+  - name: reseller
+    description: "Cổng đại lý B2B. File đơn hàng theo TUẦN: mỗi thứ Hai gửi đơn của tuần trước (dữ liệu về trễ tới 7 ngày)."
+    schema: "{{ 'reseller' if target.type == 'duckdb' else env_var('AW_RAW_SCHEMA_PREFIX', 'AWV_') ~ 'RESELLER' }}"
+    loaded_at_field: _loaded_at
+    tables:
+      - name: resellers
+        description: "Danh sách đại lý, ghi đè. territory_code + territory_effective_from cho biết territory hiện tại có hiệu lực từ ngày nào."
+      - name: order_lines
+        description: "File phẳng (header lặp trên từng dòng). Một file có thể được gửi lại (_file_name ..._v2.csv)."
+
+  - name: wms
+    description: "Kho / vận chuyển. Log sự kiện chỉ thêm, at-least-once: có thể về trễ, bị gửi lại."
+    schema: "{{ 'wms' if target.type == 'duckdb' else env_var('AW_RAW_SCHEMA_PREFIX', 'AWV_') ~ 'WMS' }}"
+    loaded_at_field: _loaded_at
+    tables:
+      - name: shipment_events
+        description: "order_ref là order_number của shop (SO...) hoặc order_ref của đại lý (RO21-...). Kho có thể xuất hàng trước khi file đại lý về."
+
+  - name: rma
+    description: "CSKH / trả hàng."
+    schema: "{{ 'rma' if target.type == 'duckdb' else env_var('AW_RAW_SCHEMA_PREFIX', 'AWV_') ~ 'RMA' }}"
+    loaded_at_field: _loaded_at
+    tables:
+      - name: return_tickets
+        description: "1 dòng / ticket, trạng thái ghi đè (requested → approved/rejected → refunded). sku là SKU hiện tại lúc tạo ticket."
+
+  - name: ref
+    description: "Dữ liệu tham chiếu."
+    schema: "{{ 'ref' if target.type == 'duckdb' else env_var('AW_RAW_SCHEMA_PREFIX', 'AWV_') ~ 'REF' }}"
+    loaded_at_field: _loaded_at
+    tables:
+      - name: fx_rates
+        description: "Tỷ giá USD → CAD/EUR/GBP/AUD, chỉ NGÀY LÀM VIỆC. units_per_usd = số đơn vị tiền / 1 USD."
+      - name: calendar
