@@ -99,6 +99,15 @@ models:
           - accepted_values:
               values: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
+  # ── TIME SPINE ────────────────────────────────────────
+  - name: metricflow_time_spine
+    description: "Time spine cho MetricFlow semantic layer. Grain: 1 row / day."
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+
   # ── FACTS ─────────────────────────────────────────────
   - name: fct_sales
     description: "Fact bán hàng. Grain: 1 row / order line."

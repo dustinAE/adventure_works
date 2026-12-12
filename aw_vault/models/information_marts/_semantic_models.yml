@@ -62,14 +62,6 @@ semantic_models:
         type: categorical
       - name: category_name
         type: categorical
-    measures:
-      - name: avg_standard_cost
-        expr: standard_cost
-        agg: average
-      - name: avg_list_price
-        expr: list_price
-        agg: average
-
   - name: dim_territory
     model: ref('dim_territory')
     description: "Dimension territory. Grain: 1 row / territory."
@@ -125,16 +117,20 @@ semantic_models:
         type: primary
         expr: calendar_date
     dimensions:
-      - name: calendar_date
+      - name: date_day
         type: time
+        expr: calendar_date
         type_params:
           time_granularity: day
-      - name: year
+      - name: cal_year
         type: categorical
-      - name: month
+        expr: year
+      - name: cal_month
         type: categorical
-      - name: quarter
+        expr: month
+      - name: cal_quarter
         type: categorical
+        expr: quarter
       - name: day_name
         type: categorical
       - name: is_weekend

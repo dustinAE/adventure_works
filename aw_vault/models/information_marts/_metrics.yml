@@ -8,30 +8,84 @@ metrics:
     type: simple
     type_params:
       measure: total_net_amount_usd
-    
-
-  - name: return_count
+  
+  - name: total_quantity 
+    description: "Tổng số lượng sản phẩm bán ra"
+    label: "All quantity"
     type: simple
-    
-
-  # ── DERIVED ─────────────────────────────────────
-  - name: average_order_value
-    description: "Doanh thu trung bình mỗi order line."
-    label: "AOV"
-    type: derived
     type_params:
-      expr: revenue / NULLIF(order_lines, 0)
-      metrics:
-        - name: revenue          # reference metric ở trên
-        - name: order_lines      # reference metric ở trên
-    
+      measure: total_quantity
 
-  # ── CUMULATIVE ──────────────────────────────────
-  - name: cumulative_revenue
-    description: "Doanh thu lũy kế."
-    label: "Cumulative Revenue"
-    type: cumulative
+  - name: total_gross_amount 
+    description: "Tổng doanh thu"
+    label: "Total gross revenue"
+    type: simple
     type_params:
-      measure: total_net_amount_usd
-      # window: 90    # optional: chỉ tính 90 ngày gần nhất
-      # grain_to_date: month   # optional: reset mỗi đầu tháng (MTD)
+      measure: total_gross_amount
+    
+  - name: total_discount_amount 
+    description: "Tổng số doanh thu discount"
+    label: "Total discount amount"
+    type: simple
+    type_params:
+      measure: total_discount_amount
+
+  - name: total_net_amount
+    description: "Tổng doanh thu thuần (local currency)"
+    label: "Total Net Amount"
+    type: simple
+    type_params:
+      measure: total_net_amount
+
+  - name: order_line_count
+    description: "Tổng số dòng đơn hàng"
+    label: "Order Line Count"
+    type: simple
+    type_params:
+      measure: order_line_count
+
+  - name: avg_discount_pct
+    description: "Phần trăm chiết khấu trung bình"
+    label: "Avg Discount %"
+    type: simple
+    type_params:
+      measure: avg_discount_pct
+
+  # ── RETURNS ────────────────────────────────────────
+
+  - name: return_quantity
+    description: "Tổng số lượng sản phẩm trả lại"
+    label: "Return Quantity"
+    type: simple
+    type_params:
+      measure: return_quantity
+
+  - name: total_refund_amount
+    description: "Tổng tiền hoàn trả (local currency)"
+    label: "Total Refund Amount"
+    type: simple
+    type_params:
+      measure: total_refund_amount
+
+  - name: total_refund_amount_usd
+    description: "Tổng tiền hoàn trả (USD)"
+    label: "Total Refund Amount (USD)"
+    type: simple
+    type_params:
+      measure: total_refund_amount_usd
+
+  - name: return_ticket_count
+    description: "Tổng số phiếu trả hàng"
+    label: "Return Ticket Count"
+    type: simple
+    type_params:
+      measure: return_ticket_count
+
+  # ── SHIPMENTS ──────────────────────────────────────
+
+  - name: shipment_event_count
+    description: "Tổng số sự kiện vận chuyển"
+    label: "Shipment Event Count"
+    type: simple
+    type_params:
+      measure: shipment_event_count
