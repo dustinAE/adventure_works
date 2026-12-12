@@ -1,0 +1,37 @@
+version: 2
+
+metrics:
+  # ── SIMPLE ──────────────────────────────────────
+  - name: revenue
+    description: "Tổng doanh thu thuần (USD)"
+    label: "Revenue (USD)"
+    type: simple
+    type_params:
+      measure: total_net_amount_usd
+    
+
+  - name: return_count
+    type: simple
+    
+
+  # ── DERIVED ─────────────────────────────────────
+  - name: average_order_value
+    description: "Doanh thu trung bình mỗi order line."
+    label: "AOV"
+    type: derived
+    type_params:
+      expr: revenue / NULLIF(order_lines, 0)
+      metrics:
+        - name: revenue          # reference metric ở trên
+        - name: order_lines      # reference metric ở trên
+    
+
+  # ── CUMULATIVE ──────────────────────────────────
+  - name: cumulative_revenue
+    description: "Doanh thu lũy kế."
+    label: "Cumulative Revenue"
+    type: cumulative
+    type_params:
+      measure: total_net_amount_usd
+      # window: 90    # optional: chỉ tính 90 ngày gần nhất
+      # grain_to_date: month   # optional: reset mỗi đầu tháng (MTD)
