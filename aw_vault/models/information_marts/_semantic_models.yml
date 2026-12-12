@@ -1,0 +1,267 @@
+version: 2
+
+semantic_models:
+  # ── DIMENSIONS ────────────────────────────────────────
+
+  - name: dim_customer
+    model: ref('dim_customer')
+    description: "Dimension khách hàng. Grain: 1 row / customer."
+    entities:
+      - name: customer
+        type: primary
+        expr: customer_hk
+    dimensions:
+      - name: customer_code
+        type: categorical
+      - name: gender
+        type: categorical
+      - name: marital_status
+        type: categorical
+      - name: education_level
+        type: categorical
+      - name: occupation
+        type: categorical
+      - name: home_owner
+        type: categorical
+      - name: territory_country
+        type: categorical
+      - name: continent
+        type: categorical
+      - name: region
+        type: categorical
+      - name: city
+        type: categorical
+      - name: state_province
+        type: categorical
+      - name: birth_date
+        type: time
+        type_params:
+          time_granularity: day
+
+  - name: dim_product
+    model: ref('dim_product')
+    description: "Dimension sản phẩm. Grain: 1 row / product."
+    entities:
+      - name: product
+        type: primary
+        expr: product_hk
+    dimensions:
+      - name: product_sku
+        type: categorical
+      - name: product_name
+        type: categorical
+      - name: model_name
+        type: categorical
+      - name: product_color
+        type: categorical
+      - name: product_size
+        type: categorical
+      - name: product_style
+        type: categorical
+      - name: subcategory_name
+        type: categorical
+      - name: category_name
+        type: categorical
+    measures:
+      - name: avg_standard_cost
+        expr: standard_cost
+        agg: average
+      - name: avg_list_price
+        expr: list_price
+        agg: average
+
+  - name: dim_territory
+    model: ref('dim_territory')
+    description: "Dimension territory. Grain: 1 row / territory."
+    entities:
+      - name: territory
+        type: primary
+        expr: territory_hk
+    dimensions:
+      - name: territory_code
+        type: categorical
+      - name: region
+        type: categorical
+      - name: country
+        type: categorical
+      - name: continent
+        type: categorical
+      - name: currency_code
+        type: categorical
+
+  - name: dim_reseller
+    model: ref('dim_reseller')
+    description: "Dimension đại lý. Grain: 1 row / reseller."
+    entities:
+      - name: reseller
+        type: primary
+        expr: reseller_hk
+      - name: territory
+        type: foreign
+        expr: territory_hk
+    dimensions:
+      - name: reseller_code
+        type: categorical
+      - name: reseller_name
+        type: categorical
+      - name: business_type
+        type: categorical
+      - name: joined_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: region
+        type: categorical
+      - name: country
+        type: categorical
+      - name: continent
+        type: categorical
+
+  - name: dim_calendar
+    model: ref('dim_calendar')
+    description: "Dimension lịch ngày. Grain: 1 row / calendar_date."
+    entities:
+      - name: calendar_date
+        type: primary
+        expr: calendar_date
+    dimensions:
+      - name: calendar_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: year
+        type: categorical
+      - name: month
+        type: categorical
+      - name: quarter
+        type: categorical
+      - name: day_name
+        type: categorical
+      - name: is_weekend
+        type: categorical
+
+  # ── FACTS ─────────────────────────────────────────────
+
+  - name: fct_sales
+    model: ref('fct_sales')
+    description: "Fact bán hàng. Grain: 1 row / order line."
+    defaults:
+      agg_time_dimension: order_date
+    entities:
+      - name: order_line
+        type: primary
+        expr: link_order_line_hk
+      - name: product
+        type: foreign
+        expr: product_hk
+      - name: order
+        type: foreign
+        expr: order_hk
+      - name: reseller
+        type: foreign
+        expr: reseller_hk
+      - name: calendar_date
+        type: foreign
+        expr: calendar_date
+    dimensions:
+      - name: order_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: channel
+        type: categorical
+      - name: currency_code
+        type: categorical
+    measures:
+      - name: total_quantity
+        expr: quantity
+        agg: sum
+      - name: total_gross_amount
+        expr: gross_amount
+        agg: sum
+      - name: total_discount_amount
+        expr: discount_amount
+        agg: sum
+      - name: total_net_amount
+        expr: net_amount
+        agg: sum
+      - name: total_net_amount_usd
+        expr: net_amount_usd
+        agg: sum
+      - name: avg_discount_pct
+        expr: discount_pct
+        agg: average
+      - name: order_line_count
+        expr: link_order_line_hk
+        agg: count
+
+  - name: fct_returns
+    model: ref('fct_returns')
+    description: "Fact trả hàng. Grain: 1 row / return ticket."
+    defaults:
+      agg_time_dimension: load_datetime
+    entities:
+      - name: return_ticket
+        type: primary
+        expr: return_ticket_hk
+      - name: order
+        type: foreign
+        expr: order_hk
+      - name: product
+        type: foreign
+        expr: product_hk
+    dimensions:
+      - name: load_datetime
+        type: time
+        type_params:
+          time_granularity: day
+      - name: reason
+        type: categorical
+      - name: status
+        type: categorical
+      - name: currency_code
+        type: categorical
+    measures:
+      - name: return_quantity
+        expr: quantity
+        agg: sum
+      - name: total_refund_amount
+        expr: refund_amount
+        agg: sum
+      - name: total_refund_amount_usd
+        expr: refund_amount_usd
+        agg: sum
+      - name: return_ticket_count
+        expr: return_ticket_hk
+        agg: count
+
+  - name: fct_shipments
+    model: ref('fct_shipments')
+    description: "Fact sự kiện vận chuyển. Grain: 1 row / shipment event."
+    defaults:
+      agg_time_dimension: event_date
+    entities:
+      - name: shipment_event
+        type: primary
+        expr: link_shipment_event_hk
+      - name: order
+        type: foreign
+        expr: order_hk
+      - name: calendar_date
+        type: foreign
+        expr: event_date
+    dimensions:
+      - name: event_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: event_type
+        type: categorical
+      - name: warehouse_code
+        type: categorical
+      - name: carrier
+        type: categorical
+    measures:
+      - name: shipment_event_count
+        expr: link_shipment_event_hk
+        agg: count

@@ -37,7 +37,8 @@ select
     srt.reason,
     srt.status,
     srt.refund_amount,
-    srt.currency_code
+    srt.currency_code,
+    srt.load_datetime
 from return_tickets          as rt
 left join link_return_order_product           as l
     on rt.return_ticket_hk = l.return_ticket_hk

@@ -1,5 +1,5 @@
 version: 2
-
+# chứa tests + description schema 
 models:
   # ── DIMENSIONS ────────────────────────────────────────
   - name: dim_customer

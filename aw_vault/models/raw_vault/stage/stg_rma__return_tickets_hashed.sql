@@ -10,7 +10,7 @@ hashed_columns:
   link_return_order_product_hk: [ticket_id, order_number, product_sku]
   return_ticket_hashdiff:
     is_hashdiff: true
-    columns: [quantity, reason, status, refund_amount, currency_code]
+    columns: [quantity, reason, status, refund_amount, currency_code, created_at]
 {%- endset -%}
 
 {% set metadata_dict = fromyaml(yaml_metadata) %}

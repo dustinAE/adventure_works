@@ -13,7 +13,8 @@ select
     br.currency_code,
     br.refund_amount,
     fx.units_per_usd,
-    br.refund_amount / fx.units_per_usd    as refund_amount_usd
+    br.refund_amount / fx.units_per_usd    as refund_amount_usd,
+    br.load_datetime
 from {{ ref('bridge_return_order_product') }}   as br
 inner join {{ ref('hub_return_ticket') }}       as hrt
     on br.return_ticket_hk = hrt.return_ticket_hk
