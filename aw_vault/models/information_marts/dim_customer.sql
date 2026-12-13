@@ -64,7 +64,7 @@ home_address as (
             and ma2.address_type  = 'home'
       )
 )
-
+, result as (
 select
     hc.customer_hk,
     hc.customer_code,
@@ -95,3 +95,20 @@ left join email                                       as e   on hc.customer_hk =
 left join status                                      as s   on hc.customer_hk = s.customer_hk
 left join {{ ref('bv_sat_customer_current_territory') }} as ct on hc.customer_hk = ct.customer_hk
 left join home_address                                as ha  on hc.customer_hk = ha.customer_hk
+)
+, lastest_status as (
+    select customer_hk, status
+    from {{ ref('sat_customer_status_tracking') }}
+    qualify row_number() over(
+        partition by customer_hk order by load_datetime desc
+    ) = 1
+)
+select r.*, 
+case
+    when ls.status ='D' then false
+    else true
+end as is_deleted
+from result r 
+join lastest_status ls on r.customer_hk = ls.customer_hk
+
+
