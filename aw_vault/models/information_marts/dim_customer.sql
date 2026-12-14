@@ -96,7 +96,7 @@ left join status                                      as s   on hc.customer_hk =
 left join {{ ref('bv_sat_customer_current_territory') }} as ct on hc.customer_hk = ct.customer_hk
 left join home_address                                as ha  on hc.customer_hk = ha.customer_hk
 )
-, lastest_status as (
+, latest_status as (
     select customer_hk, status
     from {{ ref('sat_customer_status_tracking') }}
     qualify row_number() over(
@@ -105,10 +105,19 @@ left join home_address                                as ha  on hc.customer_hk =
 )
 select r.*, 
 case
-    when ls.status ='D' then false
-    else true
+    when ls.status ='D' then true
+    else false
 end as is_deleted
 from result r 
-join lastest_status ls on r.customer_hk = ls.customer_hk
+join latest_status ls on r.customer_hk = ls.customer_hk
+
+
+
+
+
+
+
+
+
 
 

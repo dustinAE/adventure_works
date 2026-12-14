@@ -152,8 +152,11 @@ def build_truth():
     group by all;
 
     create or replace table t_fct_returns as
-    with t as (select r.*, s.product_key from lab.rma.return_tickets r left join t_sku s using (sku))
-    select t.ticket_id, t.order_number, t.product_key, t.quantity, t.status,
+    with t as (select r.*, s.product_key,
+               upper(md5(nullif(upper(trim(cast(r.order_number as varchar))), ''))) as order_hk,
+               upper(md5(nullif(upper(trim(cast(r.sku as varchar))), ''))) as product_hk
+               from lab.rma.return_tickets r left join t_sku s using (sku))
+    select t.ticket_id, t.order_hk, t.product_hk, t.quantity, t.status,
            case when t.status = 'refunded' then round(t.refund_amount /
                 case when t.currency_code = 'USD' then 1 else f.units_per_usd end, 2) end as refund_amount_usd
     from (select *, updated_at::date as refund_date from t) t
@@ -273,10 +276,10 @@ def f3():
 
 
 def f4():
-    """fct_returns: 1 dòng / ticket, trạng thái hiện tại, product_key, tiền hoàn quy USD theo ngày hoàn"""
+    """fct_returns: 1 dòng / ticket, trạng thái hiện tại, order_hk, product_hk, tiền hoàn quy USD theo ngày hoàn"""
     rel, s, t = find("fct_returns")
     n = compare("t_fct_returns", rel, s, t, [("ticket_id", "str")],
-                [("order_number", "str", 0), ("product_key", "int", 0), ("quantity", "int", 0),
+                [("order_hk", "str", 0), ("product_hk", "str", 0), ("quantity", "int", 0),
                  ("status", "str", 0), ("refund_amount_usd", "num", 0.011)])
     return f"{n} ticket"
 
@@ -397,8 +400,9 @@ def p4():
     if n != q1("select count(distinct product_key) from lab.erp.sku_changes"):
         raise Fail(f"dim_product có {n} dòng cho các sản phẩm đổi SKU (cần đúng 1 dòng / product_key)")
     rel, s, t = find("fct_returns")
-    compare("t_fct_returns", rel, s, t, [("ticket_id", "str")], [("product_key", "int", 0)],
-            where_truth="product_key in (select product_key from lab.erp.sku_changes)", label="P4 fct_returns")
+    compare("t_fct_returns", rel, s, t, [("ticket_id", "str")], [("product_hk", "str", 0)],
+            where_truth="product_hk in (select upper(md5(nullif(upper(trim(cast(product_sku as varchar))), ''))) from lab.erp.products where product_key in (select product_key from lab.erp.sku_changes))",
+            label="P4 fct_returns")
     return msg
 
 
