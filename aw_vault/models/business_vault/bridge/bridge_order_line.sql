@@ -1,10 +1,19 @@
 -- Bridge: gộp order line từ shop + reseller thành 1 bảng thống nhất.
 -- Downstream chỉ cần SELECT từ đây, không cần biết kênh bán nào.
 
-with shop_lines as (
+-- Header đơn web: lấy bản MỚI NHẤT. Không ràng buộc load_datetime của header <= của dòng,
+-- vì header thường được nạp SAU dòng (khi đơn đổi status) ⇒ ràng buộc đó làm rơi cả đơn.
+with order_shop_latest as (
+    select *
+    from {{ ref('sat_order_shop') }}
+    qualify row_number() over (partition by order_hk order by load_datetime desc) = 1
+),
+
+shop_lines as (
     select
         lol.link_order_line_hk,
         lol.order_hk,
+        lol.line_no,
         lol.product_hk,
         'web'                                  as channel,
         cast(os.order_ts as date)               as order_date,
@@ -16,14 +25,8 @@ with shop_lines as (
     from {{ ref('link_order_line') }}          as lol
     inner join {{ ref('sat_order_line_shop') }} as sol
         on  lol.link_order_line_hk = sol.link_order_line_hk
-    inner join {{ ref('sat_order_shop') }}     as os
+    inner join order_shop_latest               as os
         on  lol.order_hk = os.order_hk
-        and os.load_datetime = (
-            select max(os2.load_datetime)
-            from {{ ref('sat_order_shop') }} as os2
-            where os2.order_hk = os.order_hk
-              and os2.load_datetime <= sol.load_datetime
-        )
     where sol.load_datetime = (
         select max(sol2.load_datetime)
         from {{ ref('sat_order_line_shop') }} as sol2
@@ -35,6 +38,7 @@ reseller_lines as (
     select
         lol.link_order_line_hk,
         lol.order_hk,
+        lol.line_no,
         lol.product_hk,
         'reseller'                              as channel,
         sor.order_date,
@@ -62,6 +66,7 @@ unioned as (
 select
     link_order_line_hk,
     order_hk,
+    line_no,
     product_hk,
     channel,
     order_date,

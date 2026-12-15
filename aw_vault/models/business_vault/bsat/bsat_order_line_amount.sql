@@ -1,16 +1,16 @@
-
-
-with rates as (
-    select quote_currency  as currency_code, rate_date, units_per_usd
-    from  {{ ref('ref_fx_rates') }}
-    qualify row_number() over (partition  by quote_currency, rate_date 
-    order by load_datetime desc) = 1 
-)
-select currency_code, rate_date as valid_from,
-       coalesce(lead(rate_date) over (partition by currency_code order by rate_date),
-                date '9999-12-31') as valid_to,
-       units_per_usd
-from rates
-union all
-select 'USD', date '1900-01-01', date '9999-12-31', 1
-
+-- Business satellite: số tiền của từng dòng đơn. Grain = link_order_line_hk.
+-- amount_local = quantity × unit_price (theo spec F1, không trừ discount).
+-- amount_usd   = round(amount_local / tỷ giá tại ngày đặt, 2), tỷ giá lấy từ bv_fx_rate_range.
+select
+    b.link_order_line_hk,
+    b.order_hk,
+    b.line_no,
+    b.currency_code,
+    b.quantity * b.unit_price                                as amount_local,
+    fx.units_per_usd,
+    round(b.quantity * b.unit_price / fx.units_per_usd, 2)   as amount_usd
+from {{ ref('bridge_order_line') }}      as b
+left join {{ ref('bv_fx_rate_range') }}  as fx
+    on  b.currency_code = fx.currency_code
+    and b.order_date >= fx.valid_from
+    and b.order_date <  fx.valid_to

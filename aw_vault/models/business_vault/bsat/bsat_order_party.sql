@@ -13,7 +13,7 @@ with web_account_laster as (
     select 
         lac.order_hk,
         'web' as channel,
-        wa.crm_customer_code as crm_customer_code ,
+        wa.crm_customer_code as customer_code,
         cast(null as varchar) as reseller_code
     from {{ ref('link_order_account') }} as lac
     left join web_account_laster wa
