@@ -138,7 +138,7 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: ['shop', 'reseller']
+              values: ['web', 'reseller']
       - name: quantity
         tests:
           - not_null

@@ -6,7 +6,7 @@ with shop_lines as (
         lol.link_order_line_hk,
         lol.order_hk,
         lol.product_hk,
-        'shop'                                  as channel,
+        'web'                                  as channel,
         cast(os.order_ts as date)               as order_date,
         sol.quantity,
         sol.unit_price,

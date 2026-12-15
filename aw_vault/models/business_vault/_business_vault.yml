@@ -107,7 +107,7 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: ['shop', 'reseller']
+              values: ['web', 'reseller']
       - name: order_date
         tests:
           - not_null
