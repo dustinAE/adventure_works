@@ -18,8 +18,9 @@ sat_return_ticket as(
         status,
         refund_amount,
         currency_code,
+        updated_at,
         load_datetime
-    from {{ ref('sat_return_ticket') }} 
+    from {{ ref('sat_return_ticket') }}
     where load_datetime = (
         select 
             max(load_datetime)
@@ -38,6 +39,7 @@ select
     srt.status,
     srt.refund_amount,
     srt.currency_code,
+    srt.updated_at,
     srt.load_datetime
 from return_tickets          as rt
 left join link_return_order_product           as l

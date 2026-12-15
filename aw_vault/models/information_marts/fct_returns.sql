@@ -1,25 +1,32 @@
--- Fact: return tickets.
--- Grain: 1 row per return ticket.
--- Nguồn: bridge_return_order_product + hub_return_ticket + FX rate.
+-- F4 Fact: return tickets. Grain: 1 dòng / ticket, trạng thái hiện tại.
+-- refund_amount_usd: chỉ khi status = 'refunded', quy đổi theo tỷ giá NGÀY HOÀN (updated_at),
+-- không phải ngày nạp (load_datetime thường là sáng hôm sau ⇒ lệch 1 ngày tỷ giá).
+with returns as (
+    select
+        br.*,
+        cast(br.updated_at as date) as refund_date
+    from {{ ref('bridge_return_order_product') }} as br
+)
 
 select
     hrt.return_ticket_hk,
     hrt.ticket_id,
-    br.order_hk,
-    br.product_hk,
-    br.quantity,
-    br.reason,
-    br.status,
-    br.currency_code,
-    br.refund_amount,
-    case when br.status = 'refunded' then round(br.refund_amount /
-        case when br.currency_code = 'USD' then 1 else fx.units_per_usd end, 2)
+    r.order_hk,
+    r.product_hk,
+    r.quantity,
+    r.reason,
+    r.status,
+    r.currency_code,
+    r.refund_amount,
+    r.refund_date,
+    case when r.status = 'refunded'
+         then round(r.refund_amount / fx.units_per_usd, 2)
     end as refund_amount_usd,
-    br.load_datetime
-from {{ ref('bridge_return_order_product') }}   as br
-inner join {{ ref('hub_return_ticket') }}       as hrt
-    on br.return_ticket_hk = hrt.return_ticket_hk
-left join {{ ref('bv_fx_rate_daily') }}        as fx
-    on  fx.rate_date       = (select max(fx2.rate_date) from {{ ref('bv_fx_rate_daily') }} as fx2 where fx2.rate_date <= br.load_datetime::date and fx2.quote_currency = br.currency_code)
-    and fx.quote_currency  = br.currency_code
-
+    r.load_datetime
+from returns                                  as r
+inner join {{ ref('hub_return_ticket') }}     as hrt
+    on r.return_ticket_hk = hrt.return_ticket_hk
+left join {{ ref('bv_fx_rate_range') }}       as fx      -- dạng khoảng, có sẵn dòng USD = 1
+    on  r.currency_code = fx.currency_code
+    and r.refund_date  >= fx.valid_from
+    and r.refund_date  <  fx.valid_to
