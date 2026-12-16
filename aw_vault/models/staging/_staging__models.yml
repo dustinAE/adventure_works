@@ -268,7 +268,10 @@ models:
           - not_null
       - name: email
         tests:
-          - not_null
+          # tài khoản đã đóng có thể bị xoá email (vd WA010300) — email không phải khoá nên chỉ bắt buộc với tài khoản chưa đóng
+          - not_null:
+              config:
+                where: "account_status != 'closed'"
       - name: _loaded_at
         tests:
           - not_null

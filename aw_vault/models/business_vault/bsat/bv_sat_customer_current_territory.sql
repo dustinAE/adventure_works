@@ -10,7 +10,8 @@ with current_link as (
     from {{ ref('eff_sat_customer_territory') }} as eff
     inner join {{ ref('link_customer_territory') }} as lct
         on eff.link_customer_territory_hk = lct.link_customer_territory_hk
-    where eff.end_date = cast('9999-12-31 23:59:59.999999' as timestamp)
+    qualify row_number() over(partition by eff.link_customer_territory_hk order by eff.load_datetime desc) = 1
+    and eff.end_date = cast('9999-12-31 23:59:59.999999' as timestamp)
 ),
 
 territory_detail as (
