@@ -14,13 +14,22 @@ with latest_reseller as (
         where s2.reseller_hk = sr.reseller_hk
     )
 ),
+eff_sat_reseller_territory_info as (
+    select 
+    eff.reseller_hk,
+        eff.territory_hk,
+        eff.start_date as territory_start_date,
+        link_reseller_territory_hk, end_date
+    from {{ ref('eff_sat_reseller_territory') }} as eff
+qualify row_number() over(partition by link_reseller_territory_hk, start_date order by load_datetime desc) =1
+),
 
 current_territory as (
     select
         eff.reseller_hk,
         eff.territory_hk,
-        eff.start_date as territory_start_date
-    from {{ ref('eff_sat_reseller_territory') }} as eff
+        eff.territory_start_date
+    from eff_sat_reseller_territory_info as eff
     inner join {{ ref('link_reseller_territory') }} as lrt
         on eff.link_reseller_territory_hk = lrt.link_reseller_territory_hk
     where eff.end_date = cast('9999-12-31 23:59:59.999999' as timestamp)
