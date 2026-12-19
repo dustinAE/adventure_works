@@ -18,6 +18,21 @@
     {%- endif -%}
 {%- endif -%}
 
+{#- Sự cố P2 (ngày 8): CRM đổi tên email -> email_address cho cả bảng. Staging giữ tên chuẩn là `email`. -#}
+{%- set email_col = 'email' -%}
+{%- if execute  -%}
+    {%- set src_cols = adapter.get_columns_in_relation(source('crm', 'customers')) 
+                        | map(attribute='name') | map('lower') | list -%}
+
+    {%- if 'email_address' in src_cols -%}
+        {%- set email_col = 'email_address' -%}
+    {%- elif 'email' not in src_cols -%}
+        {{ exceptions.raise_compiler_error("crm.customers không có cột email / email_address") }}
+    {%- endif -%}
+{%- endif -%}
+
+
+
 with source as (
     select * from {{ source('crm', 'customers') }}
     {%- if watermark is not none %}
@@ -34,7 +49,9 @@ renamed as (
         birth_date,
         marital_status,
         gender,
-        lower(trim(email))               as email,
+        {# lower(trim(email))               as email, #}
+        lower(trim({{ email_col }}))     as email,
+
         annual_income,
         total_children,
         education_level,
