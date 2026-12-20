@@ -8,6 +8,8 @@ hashed_columns:
   web_account_hk: web_account_id
   customer_hk: crm_customer_code        # NULL khi CRM chưa đồng bộ → hub tự bỏ qua
   link_account_customer_hk: [web_account_id, crm_customer_code]
+  master_web_account_hk: merged_into_account_id
+  sal_web_account_hk: [web_account_id, merged_into_account_id]
   web_account_hashdiff:
     is_hashdiff: true
     columns: [email, display_name, crm_customer_code, account_status]

@@ -7,9 +7,13 @@ hashed_columns:
   order_hk: order_number
   web_account_hk: web_account_id
   link_order_account_hk: [order_number, web_account_id]
+
   order_shop_hashdiff:
     is_hashdiff: true
     columns: [sales_territory_key, currency_code, order_ts, payment_method, status]
+  
+
+
 {%- endset -%}
 
 {% set metadata_dict = fromyaml(yaml_metadata) %}

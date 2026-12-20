@@ -10,14 +10,18 @@ with web_account_laster as (
     order by load_datetime desc) = 1
 )
 , shop_party as (
-    select 
+    select
         lac.order_hk,
         'web' as channel,
-        wa.crm_customer_code as customer_code,
+        coalesce(master.crm_customer_code, wa.crm_customer_code) as customer_code,
         cast(null as varchar) as reseller_code
     from {{ ref('link_order_account') }} as lac
-    left join web_account_laster wa
-        using (web_account_hk)
+    left join {{ ref('sal_web_account') }} as sal
+        on sal.web_account_hk = lac.web_account_hk
+    left join web_account_laster as wa
+        on wa.web_account_hk = lac.web_account_hk
+    left join web_account_laster as master
+        on master.web_account_hk = sal.master_web_account_hk
 ),
 reseller_party  as (
     select distinct
