@@ -1,7 +1,7 @@
 -- Business satellite: resolve product identity (SAL) + flatten category hierarchy.
 -- Nếu product đổi SKU (sal_product), dùng product_hk mới làm master.
 -- Enrich thêm subcategory_name, category_name từ ERP dimension.
-
+ 
 with latest_product as (
     select
         sat.product_hk,
@@ -43,7 +43,14 @@ resolved as (
     from latest_product as lp
     left join {{ ref('sal_product') }} as sal
         on lp.product_hk = sal.product_hk
-),
+)
+{# , tmp as (
+    select *
+    from resolved
+    qualify  row_number() over(partition by product_hk order by load_datetime desc) =1
+
+) #}
+,
 
 -- flatten category hierarchy
 enriched as (
@@ -62,7 +69,7 @@ enriched as (
         r.standard_cost,
         r.list_price,
         r.load_datetime
-    from resolved as r
+    from resolved  as r
     left join {{ ref('stg_erp__product_subcategories') }} as sc
         on r.product_subcategory_key = sc.product_subcategory_key
     left join {{ ref('stg_erp__product_categories') }} as cat
