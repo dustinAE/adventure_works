@@ -1,12 +1,14 @@
 # Dùng: export DBT_PROFILES_DIR=.   (chạy từ thư mục aw_vault/)
 #   dbt build                    → target dev (DuckDB, lab.duckdb) — check.py chấm target này
 #   dbt build --target snowflake → Snowflake (raw phải được đẩy lên trước bằng scripts/load_snowflake.py)
+# Trong Airflow (Astro), Dockerfile đặt DUCKDB_PATH và SNOWFLAKE_PRIVATE_KEY_PATH thành đường dẫn tuyệt đối
+# trong container (Cosmos chạy dbt ở thư mục tạm nên đường dẫn tương đối không dùng được).
 aw_vault:
   target: dev
   outputs:
     dev:
       type: duckdb
-      path: lab.duckdb
+      path: "{{ env_var('DUCKDB_PATH', 'lab.duckdb') }}"
       schema: dev
       threads: 4
     snowflake:

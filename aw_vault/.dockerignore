@@ -1,0 +1,29 @@
+# Astro
+astro
+.git
+.env
+airflow_settings.yaml
+.astro/standalone/
+airflow.db
+airflow.cfg
+
+# Môi trường Python local (Windows, không chạy được trong container Linux)
+.venv
+**/__pycache__
+
+# Sinh ra khi chạy dbt / simulate: tạo lại trong image hoặc mount vào lúc chạy
+target/
+dbt_packages/
+logs/
+.user.yml
+lab.duckdb
+lab.duckdb.wal
+.sim_cache/
+.replay/
+replay*.log
+dist/
+
+# Bí mật: chỉ mount vào lúc chạy, không bao giờ đóng vào image
+secrets/
+*.p8
+*.pem

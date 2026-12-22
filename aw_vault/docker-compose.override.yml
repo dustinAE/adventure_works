@@ -1,0 +1,9 @@
+# Chỉ mount DỮ LIỆU, không mount code (code đã nằm trong image).
+# - lab.duckdb: Airflow, simulate.py và check.py dùng chung 1 file.
+# - secrets/: chứa rsa_key.p8 cho Snowflake (gitignore + dockerignore).
+# Task chạy trong scheduler (LocalExecutor) nên chỉ cần mount vào scheduler.
+services:
+  scheduler:
+    volumes:
+      - ./lab.duckdb:/usr/local/airflow/lab.duckdb
+      - ./secrets:/usr/local/airflow/secrets:ro

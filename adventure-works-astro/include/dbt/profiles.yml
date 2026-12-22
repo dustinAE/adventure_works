@@ -1,8 +1,0 @@
-aw_vault:
-  target: dev
-  outputs:
-    dev:
-      type: duckdb
-      path: /usr/local/airflow/include/dbt/lab.duckdb
-      schema: dev
-      threads: 4

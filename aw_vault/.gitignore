@@ -13,3 +13,19 @@ logs/
 # python
 .venv/
 __pycache__/
+
+# Astro / Airflow
+.astro/standalone/
+.astro/worktrees/
+.astro/*.local.yml
+.astro/*.local.yaml
+airflow_settings.yaml
+airflow.cfg
+airflow.db
+webserver_config.py
+.env
+
+# bí mật Snowflake: chỉ giữ README
+secrets/*
+!secrets/README.md
+*.p8
