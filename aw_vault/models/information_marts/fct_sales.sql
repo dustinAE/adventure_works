@@ -6,7 +6,8 @@ select
     bol.link_order_line_hk,
     ho.order_number,
     bol.order_hk,
-    bol.product_hk,
+    {# bol.product_hk, #}
+    coalesce(map.product_hk, bol.product_hk) as product_hk,
     bol.order_date                          as order_date,
     cast(bol.order_date as date)            as calendar_date,
     bol.channel,
@@ -25,3 +26,5 @@ inner join {{ ref('hub_order') }}           as ho
     on bol.order_hk = ho.order_hk
 left join {{ ref('link_order_reseller') }}  as lor
     on bol.order_hk = lor.order_hk
+left join {{ ref('bv_product_same_as') }} map
+    on bol.product_hk  = map.original_product_hk

@@ -25,7 +25,7 @@ with latest_product as (
 ),
 
 -- resolve same-as link: old product_hk → master (new) product_hk
-resolved as (
+{# resolved as (
     select
         lp.product_hk                                       as original_product_hk,
         coalesce(sal.new_product_hk, lp.product_hk)         as product_hk,
@@ -43,14 +43,18 @@ resolved as (
     from latest_product as lp
     left join {{ ref('sal_product') }} as sal
         on lp.product_hk = sal.product_hk
-)
-{# , tmp as (
-    select *
-    from resolved
-    qualify  row_number() over(partition by product_hk order by load_datetime desc) =1
-
 ) #}
-,
+resolved as (
+    select *
+    from latest_product as lp
+    left join {{ ref('bv_product_same_as') }} map
+        on lp.product_hk = map.original_product_hk
+    where map.original_product_hk = map.product_hk      --- gain hiện tại mỗi sản phẩm Sản phẩm | chỉ có 1 mã ra 1 dòng, hai cột bằng nhau.
+--- Sản phẩm có 2 mã ra 2 dòng:
+--- dòng mã cũ: hai cột lệch nhau (A → B)
+--- dòng mã mới: hai cột bằng nhau (B → B) 
+),
+
 
 -- flatten category hierarchy
 enriched as (

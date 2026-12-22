@@ -12,7 +12,8 @@ select
     hrt.return_ticket_hk,
     hrt.ticket_id,
     r.order_hk,
-    r.product_hk,
+    r.product_hk,                                                -- khoá gốc theo nguồn (khớp hub)
+    coalesce(map.product_hk, r.product_hk) as master_product_hk,  -- sản phẩm đã gộp mã (khớp dim)
     r.quantity,
     r.reason,
     r.status,
@@ -30,3 +31,5 @@ left join {{ ref('bv_fx_rate_range') }}       as fx      -- dạng khoảng, có
     on  r.currency_code = fx.currency_code
     and r.refund_date  >= fx.valid_from
     and r.refund_date  <  fx.valid_to
+left join {{ ref('bv_product_same_as') }} as map
+    on r.product_hk = map.original_product_hk

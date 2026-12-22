@@ -167,7 +167,13 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('dim_product')
+              to: ref('hub_product')
+              field: product_hk
+      - name: master_product_hk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')        # sản phẩm đã gộp → so với dim
               field: product_hk
       - name: status
         tests:

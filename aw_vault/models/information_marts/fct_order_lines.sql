@@ -20,7 +20,8 @@ left join {{ ref('bsat_order_party') }}        as pty on b.order_hk = pty.order_
 left join {{ ref('bsat_order_territory') }}    as ter on b.order_hk = ter.order_hk
 left join {{ ref('bsat_order_status') }}       as sts on b.order_hk = sts.order_hk
 left join {{ ref('bsat_order_line_amount') }}  as amt on b.link_order_line_hk = amt.link_order_line_hk
-left join {{ ref('bv_sat_product_resolved') }} as prd on b.product_hk = prd.original_product_hk
+left join {{ ref('bv_product_same_as') }}       as map on b.product_hk  = map.original_product_hk
+left join {{ ref('bv_sat_product_resolved') }} as prd on map.product_hk = prd.original_product_hk
 
 
 
