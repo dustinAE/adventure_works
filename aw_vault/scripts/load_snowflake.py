@@ -10,7 +10,8 @@ Bảng được ghi đè hoàn toàn mỗi lần: raw trên Snowflake luôn gi�
 các thay đổi schema (đổi tên cột, thêm cột) của kịch bản. Schema _lab không được đẩy lên.
 
 Biến môi trường (mặc định khớp dbt_project/profiles.yml cũ của adventure_works):
-  SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, SNOWFLAKE_ROLE, SNOWFLAKE_WAREHOUSE, SNOWFLAKE_DATABASE,
+  SNOWFLAKE_ACCOUNT, SNOWFLAKE_DATABASE (dùng chung với dbt),
+  SNOWFLAKE_LOADER_USER / _ROLE / _WAREHOUSE (mặc định INGEST / LOADER / LOAD_WH, khác user của dbt),
   SNOWFLAKE_PRIVATE_KEY_PATH (key-pair, PKCS#8), SNOWFLAKE_PRIVATE_KEY_PASSPHRASE (nếu key có mật khẩu),
   AW_RAW_SCHEMA_PREFIX (mặc định AWV_)
 """
@@ -42,15 +43,17 @@ def connect_snowflake():
     import snowflake.connector
     from cryptography.hazmat.primitives import serialization
 
-    key_path = Path(env("SNOWFLAKE_PRIVATE_KEY_PATH", str(ROOT.parent / "rsa_key.p8")))
+    key_path = Path(env("SNOWFLAKE_PRIVATE_KEY_PATH", str(ROOT / "secrets" / "rsa_key.p8")))
     passphrase = os.environ.get("SNOWFLAKE_PRIVATE_KEY_PASSPHRASE")
     key = serialization.load_pem_private_key(key_path.read_bytes(),
                                              password=passphrase.encode() if passphrase else None)
     der = key.private_bytes(encoding=serialization.Encoding.DER, format=serialization.PrivateFormat.PKCS8,
                             encryption_algorithm=serialization.NoEncryption())
+    # Nạp raw bằng user/role riêng (INGEST/LOADER, xem scripts/snowflake_setup.sql), KHÔNG dùng
+    # SNOWFLAKE_USER/ROLE/WAREHOUSE của dbt: schema AWV_* thuộc LOADER, role TRANSFORM chỉ được đọc.
     return snowflake.connector.connect(
-        account=env("SNOWFLAKE_ACCOUNT", "uzxobvc-xu74439"), user=env("SNOWFLAKE_USER", "DBT"),
-        role=env("SNOWFLAKE_ROLE", "TRANSFORM"), warehouse=env("SNOWFLAKE_WAREHOUSE", "COMPUTE_WH"),
+        account=env("SNOWFLAKE_ACCOUNT", "uzxobvc-xu74439"), user=env("SNOWFLAKE_LOADER_USER", "INGEST"),
+        role=env("SNOWFLAKE_LOADER_ROLE", "LOADER"), warehouse=env("SNOWFLAKE_LOADER_WAREHOUSE", "LOAD_WH"),
         database=env("SNOWFLAKE_DATABASE", "ADVENTUREWORKS"), private_key=der,
         session_parameters={"QUERY_TAG": "aw_vault_load_raw"})
 

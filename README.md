@@ -130,3 +130,23 @@ TARGET=snowflake ./scripts/replay.sh 12      # Cả chuỗi trên Snowflake
 ```
 
 Cấu hình qua biến môi trường: `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_ROLE`, `SNOWFLAKE_WAREHOUSE`, `SNOWFLAKE_DATABASE`, `SNOWFLAKE_PRIVATE_KEY_PATH`.
+
+## Chạy bằng Airflow (Astro)
+
+`aw_vault/` vừa là dbt project vừa là project Astro: Airflow chạy **chính** code dbt này, không có bản copy nào khác.
+
+```bash
+cd aw_vault
+astro dev start            # build image (cài dbt vào /opt/dbt_venv, dbt deps + dbt parse) rồi mở http://localhost:8080
+astro dev restart          # sau khi sửa model/macro: code nằm trong image nên phải build lại
+```
+
+| DAG | Làm gì |
+|---|---|
+| `aw_vault_duckdb` | `dbt build` target dev vào `lab.duckdb` (mount từ máy, nên `check.py` chấm được ngay) |
+| `aw_vault_snowflake` | `scripts/load_snowflake.py` đẩy raw lên Snowflake, rồi `dbt build --target snowflake` |
+
+- Cả 2 DAG chạy tay (`schedule=None`): "ngày" của lab do `simulate.py next` quyết định.
+- DuckDB chỉ cho 1 tiến trình ghi: đóng DBeaver / dbt local trước khi trigger DAG.
+- Snowflake: đặt private key vào `aw_vault/secrets/rsa_key.p8` (bị loại khỏi git và image, chỉ mount lúc chạy).
+- `requirements.txt` là package của môi trường Airflow; môi trường local (uv) xem `pyproject.toml` / `requirements-local.txt`.
