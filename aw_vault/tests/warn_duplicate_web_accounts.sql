@@ -1,7 +1,7 @@
 {{ config(severity='warn') }}
 
 select
-    regexp_replace(lower(trim(email)), '\+[^@]*@', '@') as email_norm,
+    regexp_replace(lower(trim(email)), '[+][^@]*@', '@') as email_norm,
     count(*)                                             as n_accounts,
     min(web_account_id)                                  as account_1,
     max(web_account_id)                                  as account_2

@@ -4,7 +4,7 @@
 # Trong Airflow (Astro), Dockerfile đặt DUCKDB_PATH và SNOWFLAKE_PRIVATE_KEY_PATH thành đường dẫn tuyệt đối
 # trong container (Cosmos chạy dbt ở thư mục tạm nên đường dẫn tương đối không dùng được).
 aw_vault:
-  target: dev
+  target: "{{ env_var('DBT_TARGET', 'snowflake') }}"
   outputs:
     dev:
       type: duckdb

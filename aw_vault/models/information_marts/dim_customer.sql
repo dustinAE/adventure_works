@@ -5,7 +5,9 @@ with current_pit as (
     select *
     from {{ ref('pit_customer') }}
     where as_of_date = (select max(as_of_date) from {{ ref('pit_customer') }})
-      and sat_customer_profile_PK != repeat('0', 32)
+      -- bỏ ghost record (chưa có profile). Lọc theo LDTS = 1900-01-01 thay vì PK = '000…0':
+      -- hash key là VARCHAR trên DuckDB nhưng BINARY(16) trên Snowflake, còn LDTS là timestamp ở cả 2 nơi.
+      and sat_customer_profile_LDTS > cast('1900-01-01' as timestamp)
 ),
 
 profile as (

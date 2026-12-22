@@ -37,6 +37,10 @@ erp as (
 select
     product_hk,
     as_of_date,
-    case when erp_ldts is null then repeat('0', 32) else product_hk end  as sat_product_erp_pk,
+    -- ghost key phải CÙNG KIỂU với hash key: DuckDB (shim) hash ra VARCHAR, Snowflake (automate_dv) ra BINARY(16)
+    case when erp_ldts is null
+         then {% if target.type == 'duckdb' %}repeat('0', 32){% else %}to_binary(repeat('0', 32), 'HEX'){% endif %}
+         else product_hk
+    end                                                                  as sat_product_erp_pk,
     coalesce(erp_ldts, cast('1900-01-01 00:00:00' as timestamp))         as sat_product_erp_ldts
 from erp

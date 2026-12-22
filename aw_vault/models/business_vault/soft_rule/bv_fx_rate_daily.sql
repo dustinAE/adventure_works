@@ -1,12 +1,30 @@
 -- Soft rule: fill gap ngày nghỉ/cuối tuần trong tỷ giá.
 -- Quy tắc: ngày không có rate → lấy rate của ngày làm việc gần nhất trước đó.
+--
+-- Viết bằng SQL chạy được trên CẢ DuckDB (target dev) lẫn Snowflake:
+--   - dãy ngày: dbt_utils.generate_series + dbt.dateadd / dbt.datediff (macro cross-database),
+--     thay cho unnest(generate_series(...)) / interval 1 day chỉ DuckDB có.
+--     Không dùng CTE đệ quy: Snowflake giới hạn mặc định 100 vòng, dãy ngày ở đây > 900 ngày.
+--   - fill gap: mẹo count() over thay cho last_value(... ignore nulls) (cú pháp 2 bên khác nhau).
 
-with date_spine as (
-    select unnest(generate_series(
-        (select min(rate_date) from {{ ref('ref_fx_rates') }}),
-        (select max(rate_date) from {{ ref('ref_fx_rates') }}),
-        interval 1 day
-    ))::date as calendar_date
+with bounds as (
+    select
+        min(rate_date) as start_date,
+        max(rate_date) as end_date
+    from {{ ref('ref_fx_rates') }}
+),
+
+numbers as (
+    -- cột generated_number = 1..10000 (~27 năm ngày), lọc bớt ở dưới
+    {{ dbt_utils.generate_series(upper_bound=10000) }}
+),
+
+date_spine as (
+    select
+        cast({{ dbt.dateadd('day', 'n.generated_number - 1', 'b.start_date') }} as date) as calendar_date
+    from bounds as b
+    cross join numbers as n
+    where n.generated_number - 1 <= {{ dbt.datediff('b.start_date', 'b.end_date', 'day') }}
 ),
 
 currency_pairs as (
@@ -36,6 +54,22 @@ joined as (
         on  adp.calendar_date  = fx.rate_date
         and adp.base_currency  = fx.base_currency
         and adp.quote_currency = fx.quote_currency
+),
+
+-- count(cột) bỏ qua NULL → grp chỉ tăng ở ngày CÓ rate. Mỗi nhóm grp = 1 ngày có rate + các ngày trống
+-- ngay sau nó, nên max() trong nhóm chính là rate gần nhất trước đó (= last_value ... ignore nulls).
+grouped as (
+    select
+        rate_date,
+        base_currency,
+        quote_currency,
+        units_per_usd,
+        count(units_per_usd) over (
+            partition by base_currency, quote_currency
+            order by rate_date
+            rows between unbounded preceding and current row
+        ) as grp
+    from joined
 )
 
 select
@@ -44,10 +78,6 @@ select
     quote_currency,
     coalesce(
         units_per_usd,
-        last_value(units_per_usd ignore nulls) over (
-            partition by base_currency, quote_currency
-            order by rate_date
-            rows between unbounded preceding and current row
-        )
+        max(units_per_usd) over (partition by base_currency, quote_currency, grp)
     ) as units_per_usd
-from joined
+from grouped

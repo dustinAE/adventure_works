@@ -4,7 +4,7 @@
 with acc as (
     select
         web_account_id,
-        regexp_replace(lower(trim(email)), '\+[^@]*@', '@') as email_norm
+        regexp_replace(lower(trim(email)), '[+][^@]*@', '@') as email_norm
     from {{ ref('stg_shop__accounts') }}
     where crm_customer_code is null
 ),

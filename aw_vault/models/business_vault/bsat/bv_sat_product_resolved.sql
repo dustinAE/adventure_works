@@ -45,7 +45,7 @@ with latest_product as (
         on lp.product_hk = sal.product_hk
 ) #}
 resolved as (
-    select *
+    select lp.*, map.original_product_hk
     from latest_product as lp
     left join {{ ref('bv_product_same_as') }} map
         on lp.product_hk = map.original_product_hk
