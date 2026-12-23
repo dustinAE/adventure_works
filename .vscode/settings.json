@@ -1,3 +1,4 @@
 {
-    "dbt.perspectiveTheme": "Vintage"
+    "dbt.perspectiveTheme": "Vintage",
+    "python.envFile": "${workspaceFolder}/aw_vault/.env"
 }
