@@ -30,6 +30,7 @@ Cần [uv](https://docs.astral.sh/uv/) (tự cài Python 3.13 theo `.python-vers
 cd aw_vault
 uv sync && source .venv/bin/activate
 export DBT_PROFILES_DIR=.
+export DBT_TARGET=dev                 # profiles.yml mặc định target snowflake
 dbt deps
 
 python scripts/simulate.py reset      # tạo lab.duckdb, nạp ngày 0 (lịch sử 01/01 → 30/11/2021)
@@ -93,6 +94,11 @@ Sự cố đã xử lý:
 | Sự cố | Ngày | Triệu chứng | Cách xử lý |
 |---|---|---|---|
 | P1 | 7 | Connector ghi một batch 2 lần → `shop.orders` / `shop.order_lines` có dòng trùng y hệt | `SELECT DISTINCT` trong `stg_shop__orders`, `stg_shop__order_lines` |
+| P2 | 8 | CRM đổi tên cột `email` → `email_address` | `stg_crm__customers` dò cột trong nguồn (`adapter.get_columns_in_relation`), giữ tên chuẩn `email` |
+| P3 | 9 | Shop gộp tài khoản alias, thêm cột `merged_into_account_id` | `stg_shop__accounts` đọc cột mới → `sal_web_account` → `bsat_order_party` quy đơn alias về khách của tài khoản chính. Chi tiết: `note.md` |
+| P4 | 10 | ERP đổi mã SKU (`erp.sku_changes`) | `sal_product` → `bv_product_same_as` (map mọi `product_hk` về master) → `bv_sat_product_resolved`, `fct_returns.master_product_hk` |
+
+P5 (ngày 11–12, restate đơn GB) và P6 (ngày 12, WMS gửi lại sự kiện / file đại lý v2) chưa xử lý.
 
 ## Kiến trúc dbt
 
@@ -199,7 +205,8 @@ Mỗi model gọi `automate_dv.stage` trên một model staging. `load_datetime 
 | `link_reseller_territory` | link | reseller ↔ territory | Lịch sử ở `eff_sat_reseller_territory` |
 | `link_return_order_product` | link | return_ticket ↔ order ↔ product | |
 | `nh_link_shipment_event` | non-historized link | event ↔ order | Sự kiện kho không bao giờ đổi → payload (`event_id`, `event_type`, `event_ts`, `warehouse_code`, `carrier`) nằm ngay trong link |
-| `sal_product` | same-as link | product (SKU cũ) ↔ product (SKU mới) | Cùng một sản phẩm đổi SKU |
+| `sal_product` | same-as link | product (SKU cũ) ↔ product (SKU mới) | Cùng một sản phẩm đổi SKU (P4) |
+| `sal_web_account` | same-as link | web_account (alias) ↔ web_account (chính) | Từ `merged_into_account_id` của `shop.accounts` (P3) |
 
 #### 2.4 Satellite — `sat/`
 
@@ -266,6 +273,7 @@ Phục vụ dim / semantic layer:
 | Model | Grain | Quy tắc nghiệp vụ |
 |---|---|---|
 | `bv_sat_customer_current_territory` | 1 / customer | Territory đang mở (`end_date` = 9999-12-31) + thuộc tính territory |
+| `bv_product_same_as` | 1 / product_hk trong hub | Map `original_product_hk` → `product_hk` master (SKU mới nhất) qua `sal_product` |
 | `bv_sat_product_resolved` | 1 / product | Bản mới nhất của `sat_product_erp`, resolve SKU qua `sal_product` (SKU cũ → SKU mới), thêm `subcategory_name`, `category_name`. Giữ `original_product_hk` để join ngược từ dòng đơn |
 | `bv_sat_order_line_amount` | 1 / order line | gross / discount / net amount + `net_amount_usd`, tỷ giá từ `bv_fx_rate_daily` (inner join). Nguồn của `fct_sales` |
 | `bsat_order_line_usd` | 1 / order line | Bản cũ của `bv_sat_order_line_amount` (`line_amount_usd`). Hiện không model nào dùng |
@@ -327,6 +335,8 @@ Semantic model trên `dim_customer`, `dim_product`, `dim_territory`, `dim_resell
 | `assert_fx_no_nulls_after_gap_fill` | `bv_fx_rate_daily` không còn NULL sau gap-fill |
 | `assert_pit_no_future_satellite_version` | PIT không trỏ tới phiên bản sat có ldts > as_of_date |
 | `assert_sat_loaded_after_hub` | Sat không có `load_datetime` sớm hơn hub cha |
+| `warn_duplicate_web_accounts` (warn) | Nhiều tài khoản web cùng email chuẩn hoá (bỏ `+alias`) |
+| `warn_orphan_accounts_match_crm` (warn) | Tài khoản chưa có mã CRM nhưng email khớp một khách CRM |
 
 ## Contract chấm bài
 
@@ -362,15 +372,19 @@ dbt build --target snowflake
 TARGET=snowflake ./scripts/replay.sh 12      # cả chuỗi ngày trên Snowflake (tốn credit mỗi lần chạy)
 ```
 
-Cấu hình qua biến môi trường. Giá trị mặc định khớp profile cũ của `dbt_project/` (account, user `DBT`,
-role `TRANSFORM`, `COMPUTE_WH`, database `ADVENTUREWORKS`, key `../rsa_key.p8`): `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`,
-`SNOWFLAKE_ROLE`, `SNOWFLAKE_WAREHOUSE`, `SNOWFLAKE_DATABASE`, `SNOWFLAKE_PRIVATE_KEY_PATH`,
-`SNOWFLAKE_PRIVATE_KEY_PASSPHRASE`, `AW_RAW_SCHEMA_PREFIX` (mặc định `AWV_`). Model trên Snowflake build vào
-schema `AW_VAULT_*`. Role cần quyền tạo schema trong database đó.
+Trước lần đầu, chạy `scripts/snowflake_setup.sql` bằng `ACCOUNTADMIN`: tạo database `ADVENTUREWORKS`, 3 warehouse
+XSMALL và 3 user quyền tối thiểu: `INGEST`/`LOADER`/`LOAD_WH` (nạp raw `AWV_*`), `DBT`/`TRANSFORM`/`COMPUTE_WH`
+(build `AW_VAULT_*`), `VISUALIZE`/`REPORTER`/`REPORT_WH` (BI, chỉ đọc `AW_VAULT_INFORMATION_MARTS`).
+
+Cấu hình qua biến môi trường: `DBT_TARGET` (mặc định `snowflake`), `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_DATABASE`,
+`SNOWFLAKE_USER` / `_ROLE` / `_WAREHOUSE` (dbt, mặc định `DBT` / `TRANSFORM` / `COMPUTE_WH`),
+`SNOWFLAKE_LOADER_USER` / `_ROLE` / `_WAREHOUSE` (loader, mặc định `INGEST` / `LOADER` / `LOAD_WH`),
+`SNOWFLAKE_PRIVATE_KEY_PATH` (mặc định `secrets/rsa_key.p8`), `SNOWFLAKE_PRIVATE_KEY_PASSPHRASE`,
+`AW_RAW_SCHEMA_PREFIX` (mặc định `AWV_`). Model trên Snowflake build vào schema `AW_VAULT_*`.
 
 `macros/automate_dv_duckdb.sql` là shim để automate_dv 0.11.5 chạy trên DuckDB. Trên Snowflake, automate_dv dùng
-macro của chính nó. Lưu ý: vài model business vault viết SQL riêng của DuckDB (`unnest(generate_series(...))`,
-`interval 1 day`) nên cần chỉnh khi chạy Snowflake.
+macro của chính nó. Các model business vault dùng macro cross-database (`dbt_utils.date_spine`,
+`dbt_utils.generate_series`, `dbt.dateadd`) nên chạy được trên cả 2 target.
 
 ## Cấu trúc
 
@@ -381,6 +395,7 @@ aw_vault/
 │   ├── check.py            ← chấm mart + raw vault, đáp án tính từ nguồn
 │   ├── replay.sh           ← reset → từng ngày (build + runbook) → chấm
 │   ├── load_snowflake.py   ← đẩy raw của ngày hiện tại lên Snowflake
+│   ├── snowflake_setup.sql ← tạo database / warehouse / role / user trên Snowflake
 │   └── hooks/              ← runbook after_day_<N>.sh (backfill, full-refresh...)
 ├── models/
 │   ├── staging/            ← _sources.yml, _staging__models.yml, stg_<nguồn>__<bảng>.sql
@@ -393,7 +408,8 @@ aw_vault/
 │   │   ├── pit/  bridge/  bsat/  soft_rule/
 │   │   └── _business_vault.yml
 │   └── information_marts/  ← dim_*, fct_*, _metrics.yml, _semantic_models.yml
-├── tests/                  ← singular test assert_*.sql
+├── tests/                  ← singular test assert_*.sql (error), warn_*.sql (cảnh báo)
+├── dags/dbt_aw_vault.py    ← 2 DAG Airflow (Cosmos): aw_vault_duckdb, aw_vault_snowflake
 ├── macros/automate_dv_duckdb.sql
 ├── dbt_project.yml  profiles.yml  packages.yml
 └── pyproject.toml
